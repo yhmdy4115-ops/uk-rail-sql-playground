@@ -64,3 +64,24 @@ Excel، Power BI، Tableau. التلاتة الأخيرة صفحات عرض من
 - الأرقام من ملف تدريبي بنفس شكل تذاكر القطار، مش أرقام National Rail الرسمية.
 - مفيش رقم مربوط بعاصفة بعينها.
 - لو عايز تغيّر أي نص، كله في `app.py` (المحطات) و`presets.py` (شرح الرسومات).
+
+## Running it, and putting it online
+
+Locally, from this folder:
+
+```
+pip install -r requirements.txt
+streamlit run app.py
+```
+
+For a permanent public link (GitHub itself cannot run a Streamlit app, it only
+stores the code):
+
+1. Open https://share.streamlit.io and sign in with the same GitHub account.
+2. New app -> pick the repository `yhmdy4115-ops/uk-rail-sql-playground`,
+   branch `master`, main file `app.py`.
+3. Deploy. Streamlit gives you a `*.streamlit.app` address that stays up.
+
+## الصور والتراخيص
+كل صور المحطات من ويكيميديا كومنز وأوبنفيرز بتراخيص حرة، والأسماء والتراخيص
+مكتوبة في `assets/PHOTO_CREDITS.txt` وفي قسم مطوي في آخر صفحة Close.
