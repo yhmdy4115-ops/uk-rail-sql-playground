@@ -885,6 +885,74 @@ div[role="radiogroup"] label { padding:4px 2px; }
 }
 
 
+/* station accent, set per page with --acc */
+.stage-hdr::after { background:var(--acc,#E88B1A); }
+.stage-hdr .no { color:var(--acc,#E88B1A); }
+.stage-hdr { border-color:rgba(255,255,255,.06); }
+.stage-hdr h2 { text-shadow:0 2px 18px rgba(0,0,0,.55); }
+
+/* icon-led cards */
+.card .ci { display:flex; align-items:center; gap:10px; margin:0 0 7px 0; }
+.card .ci svg { flex:0 0 auto; }
+.card .ci h4 { margin:0; }
+.card .ic { width:34px; height:34px; border-radius:10px; display:flex; align-items:center; justify-content:center;
+  background:var(--acc-soft,rgba(232,139,26,.14)); border:1px solid var(--acc-line,rgba(232,139,26,.4)); }
+
+/* tool tiles */
+.tools-row { display:flex; gap:12px; flex-wrap:wrap; margin:2px 0 16px 0; }
+.tool { background:#12233F; border:1px solid #2A4A73; border-radius:14px; padding:13px 16px 12px 16px;
+  min-width:138px; display:flex; flex-direction:column; gap:5px; transition:transform .22s ease, border-color .22s ease, box-shadow .22s ease;
+  animation:riseIn .5s cubic-bezier(.22,.61,.36,1) both; }
+.tool:hover { transform:translateY(-3px); border-color:rgba(232,139,26,.5); box-shadow:0 10px 24px rgba(0,0,0,.28); }
+.tool.on { border-color:#E88B1A; box-shadow:0 8px 22px rgba(232,139,26,.16); background:linear-gradient(160deg, rgba(232,139,26,.10), #12233F 55%); }
+.tool .tn { font-weight:700; font-size:.95rem; color:#E8EDF5; }
+.tool .tr { color:#A7BAD3; font-size:.78rem; }
+
+/* chips a touch richer */
+.chip { background:linear-gradient(150deg, rgba(232,139,26,.10), #12233F 60%); }
+.chip b { color:#E88B1A; }
+
+/* KPI cards: in-page, no iframes, number and labels side by side on phones */
+.kpi .n { font-size:2.05rem; font-weight:800; letter-spacing:-.02rem; line-height:1.05; }
+.kpi .kl { margin-top:5px; }
+.kpi .l { font-size:.86rem; }
+.kpi .ar { font-size:.84rem; margin-top:2px; }
+/* KPI panel gets the station accent */
+.kpi { background:linear-gradient(160deg, rgba(232,139,26,.06), #12233F 55%); }
+
+
+/* recommendation cards get the station accent edge and a soft glow */
+.rec { border-left:4px solid var(--acc,#E88B1A); background:linear-gradient(150deg, rgba(232,139,26,.07), #12233F 60%); }
+.rec .n { color:#E88B1A; }
+.card { border-top:2px solid rgba(232,139,26,.35); }
+.stage-hdr { box-shadow:0 14px 40px rgba(0,0,0,.35); }
+.quote { box-shadow:0 18px 50px rgba(0,0,0,.4); }
+
+
+/* phone: keep the header clear of the sidebar toggle and readable over photos */
+.stage-hdr > * { position:relative; z-index:1; }
+@media (max-width: 760px) {
+  .block-container { padding-top:0.6rem; }
+  header[data-testid="stHeader"] { background:#0B172F; }
+  .stage-hdr::before { content:""; position:absolute; inset:0; border-radius:inherit;
+    background:linear-gradient(180deg, rgba(11,23,47,.55) 0%, rgba(11,23,47,.72) 100%); }
+  .stage-hdr h2 { font-size:1.55rem; }
+  .stage-hdr { padding:46px 18px 18px 18px; }
+  .stage-hdr .no { margin-left:2.3rem; }
+  .kpi { display:flex; align-items:center; gap:14px; text-align:left; padding:12px 14px; }
+  .kpi .n { font-size:1.8rem; flex:0 0 auto; }
+  .kpi .kl { margin-top:0; }
+  .kpi .ar { text-align:left; }
+}
+
+@media (max-width: 760px) {
+  .tool { min-width:104px; padding:10px 12px; }
+  .tool .tn { font-size:.86rem; }
+  .tool .tr { font-size:.7rem; }
+  .tools-row { gap:8px; }
+}
+
+
 /* ---------- keyframes ---------- */
 @keyframes slideInR { from {opacity:0; transform:translate3d(34px,10px,0);} to {opacity:1; transform:none;} }
 @keyframes slideInL { from {opacity:0; transform:translate3d(-34px,10px,0);} to {opacity:1; transform:none;} }
