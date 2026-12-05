@@ -523,7 +523,7 @@ def page_tools():
     elif pick == "Excel":
         leave_box("Excel", "the project Excel file", "Youssef",
                   "يوسف يفتح ملف Excel بتاع المشروع ويشرح منه، وبعدين يرجع هنا ويدوس Next.")
-        chips(["9 sheets, 7 pivots", "15 charts", "4 KPIs on top"])
+        chips(["9 sheets, 7 pivots", "15 charts", "7 KPIs on top"])
         note("Excel is for the quick look. Same numbers as the site.")
     elif pick == "Power BI":
         st.markdown(
