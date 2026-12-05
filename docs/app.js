@@ -1,0 +1,209 @@
+/* app.js - station navigation, charts, counters, tabs for the static build */
+(function () {
+  var SPECS = JSON.parse(document.getElementById('chart-specs').textContent || '{}');
+  var KEYS = Array.prototype.map.call(document.querySelectorAll('.station'), function (s) { return s.dataset.key; });
+  var rendered = {};
+  var current = KEYS[0];
+
+  function chartsFor(key) {
+    var sec = document.getElementById('st-' + key);
+    if (!sec || rendered[key]) return;
+    rendered[key] = true;
+    var specs = SPECS[key] || [];
+    sec.querySelectorAll('.chart[data-chart]').forEach(function (el) {
+      var spec = specs[+el.dataset.chart];
+      if (!spec || !window.Plotly) return;
+      var layout = Object.assign({}, spec.layout, {
+        autosize: true, margin: spec.layout.margin || { l: 50, r: 20, t: 40, b: 50 },
+        paper_bgcolor: 'rgba(0,0,0,0)', plot_bgcolor: 'rgba(0,0,0,0)',
+        font: Object.assign({ color: '#C6D5E8', family: '-apple-system,BlinkMacSystemFont,Segoe UI,Roboto,sans-serif' }, spec.layout.font || {})
+      });
+      Plotly.newPlot(el, spec.data, layout, { responsive: true, displayModeBar: false });
+    });
+    countUp(sec);
+  }
+
+  function countUp(sec) {
+    if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    sec.querySelectorAll('.kpi .n, .bignum .n').forEach(function (el) {
+      var m = /^([^0-9]*)([\d,]+(?:\.\d+)?)(.*)$/.exec(el.textContent.trim());
+      if (!m) return;
+      var target = parseFloat(m[2].replace(/,/g, '')), dec = (m[2].split('.')[1] || '').length;
+      var t0 = performance.now(), dur = 1100;
+      function tick(now) {
+        var p = Math.min(1, (now - t0) / dur), e = 1 - Math.pow(1 - p, 3);
+        el.textContent = m[1] + (target * e).toLocaleString('en-US', { minimumFractionDigits: dec, maximumFractionDigits: dec }) + m[3];
+        if (p < 1) requestAnimationFrame(tick);
+      }
+      requestAnimationFrame(tick);
+    });
+  }
+
+  function go(key, push) {
+    if (!key || KEYS.indexOf(key) < 0) return;
+    current = key;
+    document.querySelectorAll('.station').forEach(function (s) { s.classList.toggle('on', s.dataset.key === key); });
+    document.querySelectorAll('.navbtn').forEach(function (b) { b.classList.toggle('on', b.dataset.go === key); });
+    window.scrollTo({ top: 0, behavior: 'auto' });
+    chartsFor(key);
+    if (push !== false && history.replaceState) history.replaceState(null, '', '#' + key);
+  }
+
+  document.addEventListener('click', function (e) {
+    var nav = e.target.closest('[data-go]');
+    if (nav) { go(nav.dataset.go); return; }
+    var tab = e.target.closest('.tabbtn');
+    if (tab) {
+      var box = tab.closest('.tabs');
+      box.querySelectorAll('.tabbtn').forEach(function (b) { b.classList.toggle('on', b === tab); });
+      box.querySelectorAll('.tabpane').forEach(function (p) { p.classList.toggle('on', p.dataset.pane === tab.dataset.tab); });
+      return;
+    }
+    var pill = e.target.closest('.pill');
+    if (pill && pill.parentElement.classList.contains('pills')) {
+      pill.parentElement.querySelectorAll('.pill').forEach(function (b) { b.classList.toggle('on', b === pill); });
+    }
+  });
+
+  window.addEventListener('hashchange', function () { go(location.hash.slice(1), false); });
+  go((location.hash || '').slice(1) || KEYS[0], false);
+})();
+
+/* ---- tools station: tool tabs, sub tabs, in-browser SQL (sql.js) ---- */
+(function () {
+  var PRESETS = null, db = null, dbPromise = null, lastPreset = null;
+
+  document.addEventListener('click', function (e) {
+    var tool = e.target.closest('.tools-row .tool');
+    if (tool) {
+      var name = tool.dataset.tool;
+      tool.parentElement.querySelectorAll('.tool').forEach(function (t) { t.classList.toggle('on', t === tool); });
+      var st = document.getElementById('st-tools');
+      st.querySelectorAll('.toolpanel').forEach(function (p) { p.classList.toggle('on', p.dataset.tool === name); });
+      if (name === 'SQL Server') primeDb();
+      return;
+    }
+    var sp = e.target.closest('.subpills .pill');
+    if (sp) {
+      var box = sp.closest('.toolpanel');
+      box.querySelectorAll('.subpills .pill').forEach(function (b) { b.classList.toggle('on', b === sp); });
+      box.querySelectorAll('.subpane').forEach(function (p) { p.classList.toggle('on', p.dataset.view === sp.dataset.view); });
+      if (sp.dataset.view === 'play') primeDb();
+      return;
+    }
+    var q = e.target.closest('.pgq');
+    if (q) {
+      lastPreset = +q.dataset.preset;
+      var ta = document.getElementById('sqlinput');
+      ta.value = PRESETS[lastPreset].sql;
+      runSql();
+      return;
+    }
+    if (e.target.closest('#sqlrun')) { lastPreset = null; runSql(); return; }
+  });
+
+  function stat(txt, bad) {
+    var el = document.getElementById('sqlstat');
+    el.textContent = txt; el.classList.toggle('bad', !!bad);
+  }
+
+  function loadPresets() {
+    if (!PRESETS) PRESETS = fetch('presets.json').then(function (r) { return r.json(); }).then(function (d) { PRESETS = d; return d; });
+    return PRESETS;
+  }
+
+  function primeDb() {
+    if (dbPromise) return dbPromise;
+    stat('loading the database (1.1 MB, once)…');
+    dbPromise = loadPresets().then(function () {
+      return new Promise(function (res, rej) {
+        var raw = null, SQLlib = null;
+        function ready() { db = new SQLlib.Database(raw); res(db); }
+        function grab() {
+          fetch('railway.sqlite.gz').then(function (r) { return r.arrayBuffer(); }).then(function (buf) {
+            if (window.DecompressionStream) {
+              return new Response(new Response(buf).body.pipeThrough(new DecompressionStream('gzip')))
+                .arrayBuffer().then(function (a) { raw = new Uint8Array(a); });
+            }
+            return fetch('railway.sqlite').then(function (r) { return r.arrayBuffer(); })
+              .then(function (a) { raw = new Uint8Array(a); });
+          }).then(ready).catch(rej);
+        }
+        function withLib() {
+          initSqlJs({ locateFile: function (f) { return 'vendor/' + f; } })
+            .then(function (SQL) { SQLlib = SQL; grab(); }).catch(rej);
+        }
+        if (window.initSqlJs) return withLib();
+        var sc = document.createElement('script');
+        sc.src = 'vendor/sql-wasm.js'; sc.onload = withLib; sc.onerror = rej;
+        document.head.appendChild(sc);
+      });
+    }).then(function () { stat('database ready · 31,653 journeys'); return db; })
+      .catch(function (err) { stat('could not load the database: ' + err, true); throw err; });
+    return dbPromise;
+  }
+
+  function table(cols, rows) {
+    var head = cols.map(function (c) { return '<th>' + c + '</th>'; }).join('');
+    var body = rows.slice(0, 300).map(function (r) {
+      return '<tr>' + r.map(function (v) { return '<td>' + (v === null ? '<i>NULL</i>' : v) + '</td>'; }).join('') + '</tr>';
+    }).join('');
+    return '<div class="tblwrap"><table class="tbl"><thead><tr>' + head + '</tr></thead><tbody>' + body +
+      '</tbody></table></div>' + (rows.length > 300 ? '<div class="small-note">showing the first 300 of ' + rows.length.toLocaleString() + ' rows</div>' : '');
+  }
+
+  function explain(p) {
+    var e = p.explain, el = document.getElementById('sqlexplain');
+    el.innerHTML = '<div class="explain-box">' +
+      '<div class="en"><b>Question</b></div><div class="ar">' + e.q + '</div>' +
+      '<div class="en"><b>Pivot</b></div><div class="ar">' + e.pivot + '</div>' +
+      '<div class="en"><b>Insight</b></div><div class="ar">' + e.insight + '</div>' +
+      '<div class="en"><b>Why this chart</b></div><div class="ar">' + e.why + '</div></div>';
+  }
+
+  function drawSpec(spec) {
+    var el = document.getElementById('sqlchart');
+    if (!spec || !window.Plotly) { el.innerHTML = ''; return; }
+    var layout = Object.assign({}, spec.layout, {
+      autosize: true, height: 340,
+      paper_bgcolor: 'rgba(0,0,0,0)', plot_bgcolor: 'rgba(0,0,0,0)',
+      font: Object.assign({ color: '#C6D5E8', size: 12 }, spec.layout.font || {})
+    });
+    Plotly.newPlot(el, spec.data, layout, { responsive: true, displayModeBar: false });
+  }
+
+  function autoChart(cols, rows) {
+    if (cols.length !== 2 || rows.length < 2) return null;
+    var nums = rows.filter(function (r) { return typeof r[1] === 'number'; });
+    if (nums.length !== rows.length) return null;
+    return { data: [{ type: 'bar', x: rows.map(function (r) { return String(r[0]); }), y: rows.map(function (r) { return r[1]; }), marker: { color: '#E88B1A' } }], layout: {} };
+  }
+
+  function runSql() {
+    var ta = document.getElementById('sqlinput');
+    var sql = (ta.value || '').trim();
+    if (!sql) return;
+    var tbl = document.getElementById('sqltable');
+    var exp = document.getElementById('sqlexplain');
+    if (!db) { primeDb().then(runSql, function () {}); return; }
+    var t0 = performance.now(), res;
+    try { res = db.exec(sql); } catch (err) {
+      stat('SQL error: ' + err.message, true); tbl.innerHTML = ''; exp.innerHTML = ''; return;
+    }
+    var ms = Math.round(performance.now() - t0);
+    if (!res.length) { stat('0 rows · ' + ms + ' ms'); tbl.innerHTML = ''; return; }
+    var cols = res[0].columns, rows = res[0].values;
+    stat(rows.length.toLocaleString() + ' rows · ' + ms + ' ms');
+    tbl.innerHTML = table(cols, rows);
+    var preset = null;
+    if (lastPreset !== null && PRESETS[lastPreset] && PRESETS[lastPreset].sql.trim() === sql) preset = PRESETS[lastPreset];
+    if (preset) { drawSpec(preset.spec); explain(preset); }
+    else { drawSpec(autoChart(cols, rows)); exp.innerHTML = ''; }
+  }
+
+  document.addEventListener('DOMContentLoaded', function () {
+    var t = document.getElementById('st-tools');
+    if (t && t.classList.contains('on')) primeDb();
+  });
+  window.addEventListener('hashchange', function () { if (location.hash === '#tools') primeDb(); });
+})();
