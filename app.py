@@ -462,7 +462,7 @@ def page_data():
         chart_title("Journey status", "حالة الرحلات: 86.8% في المعاد.")
         show_preset(2, height=300)
     with right:
-        card("The raw file", "12 محطة قيام، 64 خط، 5 أسباب تأخير. عمود واحد لكل حادثة.")
+        card("The raw file", "12 محطة قيام، 64 خط، 5 أسباب تأخير. سبب واحد لكل صف.")
         st.markdown("")
         card("Why this data", "كل صف رحلة كاملة: السعر، الحجز، التأخير، الإلغاء، الاسترداد. "
                               "يعني التشغيل والفلوس من نفس الجدول.")
@@ -632,7 +632,7 @@ def page_results():
     st.markdown("")
     x, y = st.columns(2)
     with x:
-        card("Revenue is not in the count",
+        card("Where the money sits",
              "الفئة الأولى 9.7% من التذاكر و20.1% من الإيراد. خط Kings Cross - York لوحده 24.7%.")
     with y:
         card("Weather is not ours", "40,642 دقيقة من 96,753. مش بنقدر نمنعه، بس نقدر نستعد له.")
