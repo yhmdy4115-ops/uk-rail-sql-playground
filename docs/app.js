@@ -108,8 +108,10 @@
     el.textContent = txt; el.classList.toggle('bad', !!bad);
   }
 
+  function vq(k) { return (window.__V && window.__V[k]) || '1'; }
+
   function loadPresets() {
-    if (!PRESETS) PRESETS = fetch('presets.json?v=' + ((window.__V && window.__V.presets) || '1')).then(function (r) { return r.json(); }).then(function (d) { PRESETS = d; return d; });
+    if (!PRESETS) PRESETS = fetch('presets.json?v=' + vq('presets')).then(function (r) { return r.json(); }).then(function (d) { PRESETS = d; return d; });
     return PRESETS;
   }
 
@@ -121,12 +123,12 @@
         var raw = null, SQLlib = null;
         function ready() { db = new SQLlib.Database(raw); res(db); }
         function grab() {
-          fetch('railway.sqlite.gz').then(function (r) { return r.arrayBuffer(); }).then(function (buf) {
+          fetch('railway.sqlite.gz?v=' + vq('dbgz')).then(function (r) { return r.arrayBuffer(); }).then(function (buf) {
             if (window.DecompressionStream) {
               return new Response(new Response(buf).body.pipeThrough(new DecompressionStream('gzip')))
                 .arrayBuffer().then(function (a) { raw = new Uint8Array(a); });
             }
-            return fetch('railway.sqlite').then(function (r) { return r.arrayBuffer(); })
+            return fetch('railway.sqlite?v=' + vq('db')).then(function (r) { return r.arrayBuffer(); })
               .then(function (a) { raw = new Uint8Array(a); });
           }).then(ready).catch(rej);
         }
@@ -136,7 +138,7 @@
         }
         if (window.initSqlJs) return withLib();
         var sc = document.createElement('script');
-        sc.src = 'vendor/sql-wasm.js'; sc.onload = withLib; sc.onerror = rej;
+        sc.src = 'vendor/sql-wasm.js?v=' + vq('wasmjs'); sc.onload = withLib; sc.onerror = rej;
         document.head.appendChild(sc);
       });
     }).then(function () { stat('database ready · 31,653 journeys'); return db; })
