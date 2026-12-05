@@ -126,7 +126,7 @@ def tool_strip(active: str = "Python", logos=None) -> str:
         ("python", "Python", "cleaning"),
         ("sql", "SQL Server", "warehouse"),
         ("excel", "Excel", "quick look"),
-        ("powerbi", "Power BI", "Habiba"),
+        ("powerbi", "Power BI", "Habiba & Ahmed Fattouh"),
         ("tableau", "Tableau", "Hassan & Ahmed"),
     ]
     cells = []

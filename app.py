@@ -437,7 +437,7 @@ def page_home():
             [
                 ("Youssef Hamdy", "SQL · Excel · presentation"),
                 ("Bilal Ahmed", "Python"),
-                ("Habiba Eazzat / Ahmed Fatouh", "Power BI"),
+                ("Habiba Eazzat / Ahmed Fattouh", "Power BI"),
                 ("Hassan Salem / Ahmed Al Omari", "Tableau"),
             ],
             columns=["Member", "Focus"],
@@ -525,8 +525,15 @@ def page_tools():
         chips(["PivotTable per route", "Month and cause filters", "KPIs on top"])
         note("Excel is for the quick look. Same numbers as the site.")
     elif pick == "Power BI":
-        leave_box("Power BI Desktop", "the project Power BI file", "Habiba",
-                  "Habiba بتفتح ملف Power BI بتاع المشروع وتشرح منه، وبعدين ترجع هنا وتدوس Next.")
+        st.markdown(
+            '<div class="leave"><div class="en"><b>Shown outside the site</b><br>'
+            'Habiba &amp; Ahmed Fattouh open <b>the project Power BI file</b> in Power BI Desktop: '
+            'Habiba on the visualizations, Ahmed Fattouh on the model. Then they come back here and '
+            'press <b>Next</b>.</div>'
+            '<div class="ar sub">حبيبة وأحمد فتوح بيفتحوا ملف Power BI بتاع المشروع: حبيبة بتعمل '
+            'الرسومات وأحمد فتوح بيعمل الموديل، وبعدين يرجعوا هنا ويدوسوا Next.</div></div>',
+            unsafe_allow_html=True,
+        )
         chips(["Same star schema", "3 pages", "KPIs and filters"])
     else:
         leave_box("Tableau", "the project Tableau file", "Hassan and Ahmed",
