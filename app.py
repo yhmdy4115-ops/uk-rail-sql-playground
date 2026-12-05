@@ -538,7 +538,7 @@ def page_tools():
     else:
         leave_box("Tableau", "the project Tableau file", "Hassan and Ahmed",
                   "حسن وأحمد بيفتحوا ملف Tableau بتاع المشروع ويشرحوا منه، وبعدين يرجعوا هنا ويدوسوا Next.")
-        chips(["Stations on a map", "Causes ranked", "One dashboard"])
+        chips(["Top 10 stations ranked", "Delay causes ranked", "4 dashboards + a story"])
     st.markdown("")
     nav_buttons("tools")
 
