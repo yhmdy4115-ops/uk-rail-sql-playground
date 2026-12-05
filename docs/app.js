@@ -207,3 +207,33 @@
   });
   window.addEventListener('hashchange', function () { if (location.hash === '#tools') primeDb(); });
 })();
+
+/* copy button on every code block */
+(function () {
+  function wire() {
+    document.querySelectorAll('pre.code').forEach(function (pre) {
+      if (pre.parentElement && pre.parentElement.classList.contains('codewrap')) return;
+      var w = document.createElement('div'); w.className = 'codewrap';
+      pre.parentNode.insertBefore(w, pre); w.appendChild(pre);
+      var b = document.createElement('button');
+      b.type = 'button'; b.className = 'copybtn'; b.textContent = 'Copy';
+      function done(ok) { b.textContent = ok ? 'Copied' : 'Copy failed'; setTimeout(function () { b.textContent = 'Copy'; }, 1400); }
+      function fallback(t) {
+        var ta = document.createElement('textarea');
+        ta.value = t; ta.style.position = 'fixed'; ta.style.opacity = '0';
+        document.body.appendChild(ta); ta.select();
+        var ok = false; try { ok = document.execCommand('copy'); } catch (e) { ok = false; }
+        ta.remove(); done(ok);
+      }
+      b.addEventListener('click', function () {
+        var t = pre.innerText;
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(t).then(function () { done(true); }, function () { fallback(t); });
+        } else { fallback(t); }
+      });
+      w.appendChild(b);
+    });
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', wire);
+  else wire();
+})();
