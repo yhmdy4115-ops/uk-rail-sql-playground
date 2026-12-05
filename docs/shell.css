@@ -132,3 +132,11 @@ pre.code {
   .pgqs{flex-direction:row;flex-wrap:wrap}
   .pgqs .pill{text-align:center;font-size:.85rem}
 }
+
+/* phone: one station bar is enough (the fixed bottom one); drop the inline strip */
+@media (max-width:899px){
+  .station .route-wrap{display:none}
+  .tools-row{flex-wrap:wrap}
+  .tools-row .tool{flex:1 1 30%;min-width:104px}
+  .subpills .pill{font-size:.85rem}
+}
