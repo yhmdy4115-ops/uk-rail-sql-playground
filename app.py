@@ -159,7 +159,9 @@ def pipeline_tab():
     st.markdown(
         '<div class="en">The same pipeline that was built in SQL Server, in order: '
         "staging, cleaning, star schema, analytics. T-SQL, shown as it is.</div>"
-        '<div class="ar sub">نفس الـ pipeline اللي اتبنى في SQL Server، بالترتيب. الكود للعرض فقط (T-SQL).</div>',
+        '<div class="ar sub">نفس الـ pipeline اللي اتبنى في SQL Server، بالترتيب. الكود للعرض فقط (T-SQL).</div>'
+        f'<div class="en small-note">The four T-SQL scripts in the team repository: '
+        f'<a class="dlink" href="{SQL_DIR_URL}" target="_blank" rel="noopener">SQL_Pipeline &#8599;</a></div>',
         unsafe_allow_html=True,
     )
     files = [
@@ -381,12 +383,15 @@ def chart_title(en: str, ar: str):
     st.markdown(f'<div class="en"><b>{en}</b></div><div class="ar sub ta-l">{ar}</div>', unsafe_allow_html=True)
 
 
-def leave_box(tool: str, file_name: str, who: str, ar: str = ""):
+def leave_box(tool: str, file_name: str, who: str, ar: str = "", url: str = ""):
     two = (" and " in who) or ("&" in who)
     v = ("open", "walk", "come", "press") if two else ("opens", "walks", "comes", "presses")
+    link = (f'<br><a class="dlink" href="{url}" target="_blank" rel="noopener">Open the file &#8599;</a>'
+            if url else "")
     st.markdown(
         f'<div class="leave"><div class="en"><b>Shown outside the site</b><br>{who} {v[0]} '
-        f'<b>{file_name}</b> in {tool} and {v[1]} through it, then {v[2]} back here and {v[3]} <b>Next</b>.</div></div>',
+        f'<b>{file_name}</b> in {tool} and {v[1]} through it, then {v[2]} back here and {v[3]} <b>Next</b>.'
+        f'{link}</div></div>',
         unsafe_allow_html=True,
     )
 
@@ -417,6 +422,7 @@ def page_home():
     )
     st.markdown('<div class="ar sub ta-l">أربع عواصف في أربع شهور. من ملف خام لحد قرار.</div>', unsafe_allow_html=True)
     st.markdown("")
+    overview_block()
     chips(["<b>Henk</b> · January", "<b>Isha</b> · January", "<b>Jocelyn</b> · January", "<b>Kathleen</b> · April"])
     st.markdown("")
     big_number("59.6%", "of all incidents were inside the company's control",
@@ -471,6 +477,12 @@ def page_data():
                      hide_index=True, width="stretch")
     note("A training dataset shaped like ticket data. Not official National Rail figures.",
          "الداتا تدريبية بنفس شكل تذاكر القطار، مش أرقام National Rail الرسمية.")
+    st.markdown(
+        f'<div class="en small-note">Dataset source: <a class="dlink" href="{DATASET_URL}" '
+        'target="_blank" rel="noopener">railway.csv in the team repository</a>.</div>'
+        '<div class="ar small-note ta-l">مصدر الداتا: ملف railway.csv في ريبو الفريق.</div>',
+        unsafe_allow_html=True,
+    )
     nav_buttons("data")
 
 
@@ -493,6 +505,11 @@ def page_python():
         card("Trains after midnight", "المدة طلعت سالبة، اتصلحت +1440 دقيقة.")
     st.markdown("")
     chips(["961 after-midnight durations fixed", "date split to date + time", "27 final columns"])
+    st.markdown(
+        f'<div class="en small-note">The cleaning notebook in the team repository: '
+        f'<a class="dlink" href="{NBPY_URL}" target="_blank" rel="noopener">clean_data.ipynb &#8599;</a></div>',
+        unsafe_allow_html=True,
+    )
     with st.expander("Cleaning code (load_data.py)"):
         st.code((HERE / "load_data.py").read_text(encoding="utf-8"), language="python", line_numbers=True)
 
@@ -522,7 +539,8 @@ def page_tools():
         page_sql()
     elif pick == "Excel":
         leave_box("Excel", "the project Excel file", "Youssef",
-                  "يوسف يفتح ملف Excel بتاع المشروع ويشرح منه، وبعدين يرجع هنا ويدوس Next.")
+                  "يوسف يفتح ملف Excel بتاع المشروع ويشرح منه، وبعدين يرجع هنا ويدوس Next.",
+                  url=XLSX_URL)
         chips(["9 sheets, 7 pivots", "15 charts", "7 KPIs on top"])
         note("Excel is for the quick look. Same numbers as the site.")
     elif pick == "Power BI":
@@ -530,13 +548,16 @@ def page_tools():
             '<div class="leave"><div class="en"><b>Shown outside the site</b><br>'
             'Habiba &amp; Ahmed Fattouh open <b>the project Power BI file</b> in Power BI Desktop: '
             'Habiba on the visualizations, Ahmed Fattouh on the model. Then they come back here and '
-            'press <b>Next</b>.</div></div>',
+            'press <b>Next</b>.'
+            f'<br><a class="dlink" href="{PBIX_URL}" target="_blank" rel="noopener">Open the file &#8599;</a>'
+            '</div></div>',
             unsafe_allow_html=True,
         )
         chips(["5 pages", "15 KPI cards, 4 slicers", "Fact_Rides + Dim_Station, Dim_Date"])
     else:
         leave_box("Tableau", "the project Tableau file", "Hassan and Ahmed",
-                  "حسن وأحمد بيفتحوا ملف Tableau بتاع المشروع ويشرحوا منه، وبعدين يرجعوا هنا ويدوسوا Next.")
+                  "حسن وأحمد بيفتحوا ملف Tableau بتاع المشروع ويشرحوا منه، وبعدين يرجعوا هنا ويدوسوا Next.",
+                  url=TWBX_URL)
         chips(["Top 10 stations ranked", "Delay causes ranked", "4 dashboards + a story"])
     st.markdown("")
     nav_buttons("tools")
@@ -654,8 +675,17 @@ def page_close():
              on_click=lambda: st.session_state.update({"tools_tab": "SQL Server", "nav": "tools"}))
     b.button("Back to the start", on_click=go, args=("home",))
     st.markdown("")
+    st.markdown(
+        f'<div class="close-links"><a class="pill link" href="{REPO_URL}" target="_blank" rel="noopener">'
+        'GitHub · project repository</a> '
+        f'<a class="pill link" href="{DATASET_URL}" target="_blank" rel="noopener">'
+        'Dataset · railway.csv</a></div>',
+        unsafe_allow_html=True,
+    )
+    st.markdown("")
     note("A training dataset, not official National Rail figures. No number is tied to a named storm.",
          "ومفيش رقم مربوط بعاصفة بعينها.")
+    limits_block()
     with st.expander("Photo credits"):
         credits_file = HERE / "assets" / "PHOTO_CREDITS.txt"
         if credits_file.exists():
@@ -817,6 +847,79 @@ def page_tint(key: str):
     st.markdown(
         f'<style>.stApp{{background-image:radial-gradient(52% 42% at 16% 10%, {v6_assets.TINTS.get(key, "rgba(232,139,26,.13)")} 0%, rgba(11,23,47,0) 62%),'
         f'radial-gradient(46% 38% at 88% 82%, rgba(127,179,232,.11) 0%, rgba(11,23,47,0) 66%);}}</style>',
+        unsafe_allow_html=True,
+    )
+
+
+
+# --------------------------------------------------------------------------
+# project overview, dataset source and limitations (added after review)
+# --------------------------------------------------------------------------
+DATASET_URL = ("https://github.com/hassanmhsalem-dot/UK-Train-Rides/blob/main/"
+               "UK%20Train%20Rides/railway.csv")
+REPO_URL = "https://github.com/hassanmhsalem-dot/UK-Train-Rides"
+
+XLSX_URL = "https://github.com/hassanmhsalem-dot/UK-Train-Rides/blob/main/1-UK_Train_Rides_Excel_Dashboard.xlsx"
+PBIX_URL = "https://github.com/hassanmhsalem-dot/UK-Train-Rides/blob/main/2-UK_Train_Rides_PowerBI_Dashboard.pbix"
+TWBX_URL = "https://github.com/hassanmhsalem-dot/UK-Train-Rides/blob/main/3-UK_Train_Rides_Tableau_Dashboard.twbx"
+NBPY_URL = "https://github.com/hassanmhsalem-dot/UK-Train-Rides/blob/main/clean_data.ipynb"
+SQL_DIR_URL = "https://github.com/hassanmhsalem-dot/UK-Train-Rides/tree/main/SQL_Pipeline"
+
+
+def overview_block():
+    st.markdown(
+        '<div class="ovw">'
+        '<h4>What this is</h4>'
+        '<p class="en">Four months of UK rail ticket sales: <b>31,653 rows and 18 columns</b>, '
+        'one row per ticket, from <b>1 January to 30 April 2024</b>. The team cleaned the file, '
+        'modelled it as a star schema in SQL Server, and built the same numbers into dashboards in '
+        'Excel, Power BI and Tableau. This site follows the same data from the raw file to the '
+        'decisions it supports.</p>'
+        '<div class="ar sub ta-l">أربع شهور من تذاكر القطر: 31,653 صف و18 عمود، كل صف تذكرة واحدة، '
+        'من 1 يناير لـ 30 أبريل 2024. الفريق نضّف الملف، بنى منه star schema في SQL Server، وطلع نفس '
+        'الأرقام في دشبوردات Excel وPower BI وTableau. الموقع ده بيمشي على نفس الداتا من الملف الخام '
+        'لحد القرار.</div>'
+        '<div class="facts">'
+        '<span class="fact"><b>31,653</b> rows</span>'
+        '<span class="fact"><b>18</b> columns</span>'
+        '<span class="fact">one row = one ticket</span>'
+        '<span class="fact">1 Jan &ndash; 30 Apr 2024</span>'
+        '<span class="fact"><b>121</b> days</span>'
+        '</div>'
+        f'<div class="en small-note">Dataset source: <a href="{DATASET_URL}" target="_blank" '
+        'rel="noopener">railway.csv in the team repository</a> (the raw file, 18 columns). '
+        'Training data shaped like ticket data, not official National Rail figures.</div>'
+        '<div class="ar small-note ta-l">مصدر الداتا: ملف railway.csv في ريبو الفريق (الملف الخام، '
+        '18 عمود). داتا تدريبية بشكل تذاكر القطار، مش أرقام National Rail الرسمية.</div>'
+        f'<div class="ovw-links"><a class="pill link" href="{REPO_URL}" target="_blank" rel="noopener">'
+        'GitHub · the team repository</a></div>'
+        '</div>',
+        unsafe_allow_html=True,
+    )
+
+
+def limits_block():
+    st.markdown(
+        '<div class="lims"><h4>Limitations &amp; assumptions</h4><ul>'
+        '<li>Training data shaped like ticket data. Not official National Rail figures.'
+        '<span class="ar ta-l">داتا تدريبية بشكل تذاكر القطار، مش أرقام National Rail الرسمية.</span></li>'
+        '<li>The incident cause is a category in the file, so no storm is named in the data. '
+        'The storm names on the start page come from outside the file.'
+        '<span class="ar ta-l">سبب الحادثة مسجل كفئة في الملف، فمفيش عاصفة بالاسم في الداتا. '
+        'أسماء العواصف في صفحة البداية من برّه الملف.</span></li>'
+        '<li>Cancelled journeys carry no arrival time, so they are kept out of the delay average.'
+        '<span class="ar ta-l">الرحلات الملغاة ملهاش وقت وصول، فمش داخلة في متوسط التأخير.</span></li>'
+        '<li>42.2 minutes is the average over delayed journeys only: 96,753 delay minutes over '
+        '2,292 delayed trains.'
+        '<span class="ar ta-l">الـ 42.2 دقيقة متوسط على الرحلات المتأخرة بس: 96,753 دقيقة على '
+        '2,292 قطر متأخر.</span></li>'
+        '<li>A refund request is its own flag on the ticket, not a record of money paid back.'
+        '<span class="ar ta-l">طلب الاسترداد علامة على التذكرة، مش سجل بصرف فلوس.</span></li>'
+        '<li>One row is one ticket, so passengers per ticket are not in the file.'
+        '<span class="ar ta-l">كل صف تذكرة واحدة، فعدد الركاب في التذكرة مش موجود في الملف.</span></li>'
+        '<li>Four months only, January to April 2024: nothing here says what the rest of the year did.'
+        '<span class="ar ta-l">أربع شهور بس، يناير - أبريل 2024: مفيش كلام عن باقي السنة.</span></li>'
+        '</ul></div>',
         unsafe_allow_html=True,
     )
 

@@ -77,5 +77,28 @@ def css() -> str:
   .tool .tr {{ font-size:.7rem; }}
   .tools-row {{ gap:8px; }}
 }}
+
+/* overview block, dataset source, limitations (review round) */
+.ovw {{ border:1px solid rgba(127,179,232,.26); border-radius:16px; padding:16px 20px 14px;
+  background:linear-gradient(180deg, rgba(18,35,63,.72) 0%, rgba(11,23,47,.5) 100%); margin:2px 0 16px; }}
+.ovw h4 {{ margin:0 0 8px; font-size:.82rem; letter-spacing:.14em; color:#E88B1A; text-transform:uppercase; }}
+.ovw p {{ margin:0 0 8px; color:#E8EDF5; line-height:1.55; max-width:80ch; }}
+.ovw .ar {{ color:#A7BAD3; }}
+.ovw .facts {{ display:flex; flex-wrap:wrap; gap:8px; margin:10px 0 10px; }}
+.ovw .fact {{ border:1px solid rgba(120,150,190,.35); border-radius:999px; padding:4px 12px;
+  font-size:.78rem; color:#C6D5E8; background:rgba(18,35,63,.85); white-space:nowrap; }}
+.ovw .fact b {{ color:#E88B1A; font-weight:600; }}
+.ovw a, a.dlink {{ color:#7FB3E8; text-decoration:none; border-bottom:1px dashed rgba(127,179,232,.55); }}
+.ovw a:hover, a.dlink:hover {{ color:#E88B1A; border-bottom-color:rgba(232,139,26,.6); }}
+.lims {{ border:1px solid rgba(120,150,190,.22); border-radius:16px; padding:14px 20px 6px;
+  background:rgba(18,35,63,.5); margin:14px 0 10px; }}
+.lims h4 {{ margin:0 0 10px; font-size:.82rem; letter-spacing:.14em; color:#7FB3E8; text-transform:uppercase; }}
+.lims ul {{ margin:0; padding-left:18px; }}
+.lims li {{ margin:0 0 9px; color:#E8EDF5; line-height:1.5; max-width:80ch; }}
+.lims li .ar {{ display:block; color:#A7BAD3; margin-top:2px; }}
+.close-links {{ display:flex; flex-wrap:wrap; gap:10px; }}
+a.pill.link {{ text-decoration:none; display:inline-flex; align-items:center; gap:6px; }}
+.ovw-links {{ margin-top:10px; display:flex; flex-wrap:wrap; gap:10px; }}
+.ovw-links a.pill {{ border-bottom:0; }}
 </style>
 """

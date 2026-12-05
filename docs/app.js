@@ -301,3 +301,59 @@ function attachReset(el, gd) {
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', initEditor);
   else initEditor();
 })();
+
+/* playground: reset the query to the one it opened with, copy the result table */
+(function () {
+  function init() {
+    var ta = document.getElementById('sqlinput');
+    if (!ta) return;
+    var initial = ta.value;
+    function flash(btn, txt) {
+      if (!btn.dataset.label) btn.dataset.label = btn.innerHTML;
+      btn.innerHTML = txt;
+      clearTimeout(btn._t);
+      btn._t = setTimeout(function () { btn.innerHTML = btn.dataset.label; }, 1500);
+    }
+    function copyText(text, btn) {
+      function fallback() {
+        var t = document.createElement('textarea');
+        t.value = text; t.style.position = 'fixed'; t.style.opacity = '0';
+        document.body.appendChild(t); t.select();
+        var ok = false; try { ok = document.execCommand('copy'); } catch (e) { ok = false; }
+        t.remove(); flash(btn, ok ? 'Copied' : 'Copy failed');
+      }
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(function () { flash(btn, 'Copied'); }, fallback);
+      } else { fallback(); }
+    }
+    document.addEventListener('click', function (e) {
+      var r = e.target.closest('#sqlreset');
+      if (r) {
+        ta.value = initial;
+        if (window.__paintSql) window.__paintSql();
+        var st = document.getElementById('sqlstat');
+        if (st) { st.textContent = ''; st.classList.remove('bad'); }
+        ['sqltable', 'sqlchart', 'sqlexplain'].forEach(function (id) {
+          var el = document.getElementById(id); if (el) el.innerHTML = '';
+        });
+        ta.focus();
+        return;
+      }
+      var c = e.target.closest('#sqlcopy');
+      if (c) {
+        var tbl = document.querySelector('#sqltable table');
+        if (!tbl) { flash(c, 'No results yet'); return; }
+        var lines = [];
+        Array.prototype.forEach.call(tbl.querySelectorAll('tr'), function (tr) {
+          var cells = Array.prototype.map.call(tr.children, function (cell) {
+            return (cell.innerText || '').replace(/\s+/g, ' ').trim();
+          });
+          lines.push(cells.join('\t'));
+        });
+        copyText(lines.join('\n'), c);
+      }
+    });
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
+  else init();
+})();
