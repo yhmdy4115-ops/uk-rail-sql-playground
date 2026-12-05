@@ -670,8 +670,8 @@ def page_results():
 # --------------------------------------------------------------------------
 def page_close():
     st.markdown(
-        '<div class="quote"><div class="ar big">العاصفة مش بإيدنا.<br>الكابل بإيدنا.</div>'
-        '<div class="en-line">The storm is not in our hands. The cable is.</div></div>',
+        '<div class="quote"><div class="ar big">العاصفة جت من بره، بس أكتر من نص الحكاية كان مكتوب جوه.</div>'
+        '<div class="en-line">The storm came from outside. More than half the story was written inside.</div></div>',
         unsafe_allow_html=True,
     )
     st.markdown("")
