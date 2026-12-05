@@ -869,6 +869,7 @@ SQL_DIR_URL = "https://github.com/hassanmhsalem-dot/UK-Train-Rides/tree/main/SQL
 def overview_block():
     st.markdown(
         '<div class="ovw">'
+        '<div class="ovw-text">'
         '<p class="en">Four months of UK rail ticket sales, one row per ticket: '
         '<b>31,653 rows and 18 columns</b>, January to April 2024. The team cleaned it, modelled a '
         'star schema in SQL Server, and rebuilt the same numbers in Excel, Power BI and Tableau. '
@@ -876,6 +877,7 @@ def overview_block():
         '<div class="ar ta-l">أربع شهور من تذاكر القطر، كل صف تذكرة: 31,653 صف و18 عمود، من يناير '
         'لأبريل 2024. نضّفنا الملف، بنينا star schema في SQL Server، وطلعنا نفس الأرقام في Excel '
         'وPower BI وTableau. داتا تدريبية مش أرقام رسمية.</div>'
+        '</div>'
         '<div class="ovw-links">'
         f'<a href="{DATASET_URL}" target="_blank" rel="noopener">Dataset \u00b7 railway.csv</a>'
         f'<a href="{REPO_URL}" target="_blank" rel="noopener">GitHub \u00b7 team repository</a>'

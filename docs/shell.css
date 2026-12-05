@@ -271,3 +271,15 @@ a.pill.link { text-decoration:none; display:inline-flex; align-items:center; gap
 .ovw-links a, .ovw a { color:#7FB3E8; font-size:.82rem; text-decoration:none; border-bottom:0;
   letter-spacing:.01em; }
 .ovw-links a:hover { color:#E88B1A; }
+
+/* overview block: links sit in the empty space on the right */
+.ovw { display:flex; align-items:center; justify-content:space-between; gap:34px; }
+.ovw-text { flex:1 1 auto; min-width:0; }
+.ovw .ar { margin:0; }
+.ovw-links { flex:0 0 auto; display:flex; flex-direction:column; align-items:flex-end; gap:10px;
+  margin:0; text-align:right; }
+.ovw-links a { white-space:nowrap; }
+@media (max-width: 760px) {
+  .ovw { display:block; }
+  .ovw-links { flex-direction:row; align-items:center; gap:24px; margin-top:12px; text-align:left; }
+}
