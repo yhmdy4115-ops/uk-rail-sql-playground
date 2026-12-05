@@ -315,6 +315,28 @@ a.pill.link { text-decoration:none; display:inline-flex; align-items:center; gap
   .ovw { display:block; }
   .ovw-links { flex-direction:column; align-items:flex-start; gap:8px; margin-top:14px; }
 }
+/* one link colour across the site: the accent orange says "this is a link" */
+a:not(.pill):not(.navbtn):not(.tabbtn) { color:#E88B1A; text-decoration:none;
+  border-bottom:1px solid rgba(232,139,26,.5);
+  transition:color .15s ease, border-bottom-color .15s ease; }
+a:not(.pill):not(.navbtn):not(.tabbtn):hover { color:#FFB454; border-bottom-color:#FFB454; }
+a.dlink, .dlink { color:#E88B1A; border-bottom:1px solid rgba(232,139,26,.5); }
+a.dlink:hover, .dlink:hover { color:#FFB454; border-bottom-color:#FFB454; }
+.ovw a:not(.pill) { font-size:inherit; letter-spacing:inherit; }
+
+/* pills carry the same link language */
+.pill.link { color:#E88B1A; border-color:rgba(232,139,26,.42); }
+.pill.link:hover { color:#fff; border-color:#E88B1A; background:rgba(232,139,26,.16);
+  box-shadow:0 0 0 3px rgba(232,139,26,.08); }
+.pill.link .ovw-ic, .ovw-btn.pill.link .ovw-ic { color:#E88B1A; }
+.pill.link:hover .ovw-ic { color:#FFB454; }
+
+/* the repository button is the one main link in the overview block */
+.ovw-btn.pill.link { color:#E88B1A; }
+.ovw-btn.pill.link.ovw-btn-main { font-size:1.06rem; padding:11px 20px; gap:10px; }
+.ovw-btn.pill.link.ovw-btn-main .ovw-ic { width:19px; height:19px; }
+.ovw-btn.pill.link:hover { color:#fff; }
+
 }
 
 
@@ -733,6 +755,28 @@ a.pill.link { text-decoration:none; display:inline-flex; align-items:center; gap
   .ovw { display:block; }
   .ovw-links { flex-direction:column; align-items:flex-start; gap:8px; margin-top:14px; }
 }
+/* one link colour across the site: the accent orange says "this is a link" */
+a:not(.pill):not(.navbtn):not(.tabbtn) { color:#E88B1A; text-decoration:none;
+  border-bottom:1px solid rgba(232,139,26,.5);
+  transition:color .15s ease, border-bottom-color .15s ease; }
+a:not(.pill):not(.navbtn):not(.tabbtn):hover { color:#FFB454; border-bottom-color:#FFB454; }
+a.dlink, .dlink { color:#E88B1A; border-bottom:1px solid rgba(232,139,26,.5); }
+a.dlink:hover, .dlink:hover { color:#FFB454; border-bottom-color:#FFB454; }
+.ovw a:not(.pill) { font-size:inherit; letter-spacing:inherit; }
+
+/* pills carry the same link language */
+.pill.link { color:#E88B1A; border-color:rgba(232,139,26,.42); }
+.pill.link:hover { color:#fff; border-color:#E88B1A; background:rgba(232,139,26,.16);
+  box-shadow:0 0 0 3px rgba(232,139,26,.08); }
+.pill.link .ovw-ic, .ovw-btn.pill.link .ovw-ic { color:#E88B1A; }
+.pill.link:hover .ovw-ic { color:#FFB454; }
+
+/* the repository button is the one main link in the overview block */
+.ovw-btn.pill.link { color:#E88B1A; }
+.ovw-btn.pill.link.ovw-btn-main { font-size:1.06rem; padding:11px 20px; gap:10px; }
+.ovw-btn.pill.link.ovw-btn-main .ovw-ic { width:19px; height:19px; }
+.ovw-btn.pill.link:hover { color:#fff; }
+
 }
 
 
@@ -1151,6 +1195,28 @@ a.pill.link { text-decoration:none; display:inline-flex; align-items:center; gap
   .ovw { display:block; }
   .ovw-links { flex-direction:column; align-items:flex-start; gap:8px; margin-top:14px; }
 }
+/* one link colour across the site: the accent orange says "this is a link" */
+a:not(.pill):not(.navbtn):not(.tabbtn) { color:#E88B1A; text-decoration:none;
+  border-bottom:1px solid rgba(232,139,26,.5);
+  transition:color .15s ease, border-bottom-color .15s ease; }
+a:not(.pill):not(.navbtn):not(.tabbtn):hover { color:#FFB454; border-bottom-color:#FFB454; }
+a.dlink, .dlink { color:#E88B1A; border-bottom:1px solid rgba(232,139,26,.5); }
+a.dlink:hover, .dlink:hover { color:#FFB454; border-bottom-color:#FFB454; }
+.ovw a:not(.pill) { font-size:inherit; letter-spacing:inherit; }
+
+/* pills carry the same link language */
+.pill.link { color:#E88B1A; border-color:rgba(232,139,26,.42); }
+.pill.link:hover { color:#fff; border-color:#E88B1A; background:rgba(232,139,26,.16);
+  box-shadow:0 0 0 3px rgba(232,139,26,.08); }
+.pill.link .ovw-ic, .ovw-btn.pill.link .ovw-ic { color:#E88B1A; }
+.pill.link:hover .ovw-ic { color:#FFB454; }
+
+/* the repository button is the one main link in the overview block */
+.ovw-btn.pill.link { color:#E88B1A; }
+.ovw-btn.pill.link.ovw-btn-main { font-size:1.06rem; padding:11px 20px; gap:10px; }
+.ovw-btn.pill.link.ovw-btn-main .ovw-ic { width:19px; height:19px; }
+.ovw-btn.pill.link:hover { color:#fff; }
+
 }
 
 
@@ -1965,6 +2031,28 @@ a.pill.link { text-decoration:none; display:inline-flex; align-items:center; gap
   .ovw { display:block; }
   .ovw-links { flex-direction:column; align-items:flex-start; gap:8px; margin-top:14px; }
 }
+/* one link colour across the site: the accent orange says "this is a link" */
+a:not(.pill):not(.navbtn):not(.tabbtn) { color:#E88B1A; text-decoration:none;
+  border-bottom:1px solid rgba(232,139,26,.5);
+  transition:color .15s ease, border-bottom-color .15s ease; }
+a:not(.pill):not(.navbtn):not(.tabbtn):hover { color:#FFB454; border-bottom-color:#FFB454; }
+a.dlink, .dlink { color:#E88B1A; border-bottom:1px solid rgba(232,139,26,.5); }
+a.dlink:hover, .dlink:hover { color:#FFB454; border-bottom-color:#FFB454; }
+.ovw a:not(.pill) { font-size:inherit; letter-spacing:inherit; }
+
+/* pills carry the same link language */
+.pill.link { color:#E88B1A; border-color:rgba(232,139,26,.42); }
+.pill.link:hover { color:#fff; border-color:#E88B1A; background:rgba(232,139,26,.16);
+  box-shadow:0 0 0 3px rgba(232,139,26,.08); }
+.pill.link .ovw-ic, .ovw-btn.pill.link .ovw-ic { color:#E88B1A; }
+.pill.link:hover .ovw-ic { color:#FFB454; }
+
+/* the repository button is the one main link in the overview block */
+.ovw-btn.pill.link { color:#E88B1A; }
+.ovw-btn.pill.link.ovw-btn-main { font-size:1.06rem; padding:11px 20px; gap:10px; }
+.ovw-btn.pill.link.ovw-btn-main .ovw-ic { width:19px; height:19px; }
+.ovw-btn.pill.link:hover { color:#fff; }
+
 }
 
 
@@ -2383,6 +2471,28 @@ a.pill.link { text-decoration:none; display:inline-flex; align-items:center; gap
   .ovw { display:block; }
   .ovw-links { flex-direction:column; align-items:flex-start; gap:8px; margin-top:14px; }
 }
+/* one link colour across the site: the accent orange says "this is a link" */
+a:not(.pill):not(.navbtn):not(.tabbtn) { color:#E88B1A; text-decoration:none;
+  border-bottom:1px solid rgba(232,139,26,.5);
+  transition:color .15s ease, border-bottom-color .15s ease; }
+a:not(.pill):not(.navbtn):not(.tabbtn):hover { color:#FFB454; border-bottom-color:#FFB454; }
+a.dlink, .dlink { color:#E88B1A; border-bottom:1px solid rgba(232,139,26,.5); }
+a.dlink:hover, .dlink:hover { color:#FFB454; border-bottom-color:#FFB454; }
+.ovw a:not(.pill) { font-size:inherit; letter-spacing:inherit; }
+
+/* pills carry the same link language */
+.pill.link { color:#E88B1A; border-color:rgba(232,139,26,.42); }
+.pill.link:hover { color:#fff; border-color:#E88B1A; background:rgba(232,139,26,.16);
+  box-shadow:0 0 0 3px rgba(232,139,26,.08); }
+.pill.link .ovw-ic, .ovw-btn.pill.link .ovw-ic { color:#E88B1A; }
+.pill.link:hover .ovw-ic { color:#FFB454; }
+
+/* the repository button is the one main link in the overview block */
+.ovw-btn.pill.link { color:#E88B1A; }
+.ovw-btn.pill.link.ovw-btn-main { font-size:1.06rem; padding:11px 20px; gap:10px; }
+.ovw-btn.pill.link.ovw-btn-main .ovw-ic { width:19px; height:19px; }
+.ovw-btn.pill.link:hover { color:#fff; }
+
 }
 
 
@@ -2801,6 +2911,28 @@ a.pill.link { text-decoration:none; display:inline-flex; align-items:center; gap
   .ovw { display:block; }
   .ovw-links { flex-direction:column; align-items:flex-start; gap:8px; margin-top:14px; }
 }
+/* one link colour across the site: the accent orange says "this is a link" */
+a:not(.pill):not(.navbtn):not(.tabbtn) { color:#E88B1A; text-decoration:none;
+  border-bottom:1px solid rgba(232,139,26,.5);
+  transition:color .15s ease, border-bottom-color .15s ease; }
+a:not(.pill):not(.navbtn):not(.tabbtn):hover { color:#FFB454; border-bottom-color:#FFB454; }
+a.dlink, .dlink { color:#E88B1A; border-bottom:1px solid rgba(232,139,26,.5); }
+a.dlink:hover, .dlink:hover { color:#FFB454; border-bottom-color:#FFB454; }
+.ovw a:not(.pill) { font-size:inherit; letter-spacing:inherit; }
+
+/* pills carry the same link language */
+.pill.link { color:#E88B1A; border-color:rgba(232,139,26,.42); }
+.pill.link:hover { color:#fff; border-color:#E88B1A; background:rgba(232,139,26,.16);
+  box-shadow:0 0 0 3px rgba(232,139,26,.08); }
+.pill.link .ovw-ic, .ovw-btn.pill.link .ovw-ic { color:#E88B1A; }
+.pill.link:hover .ovw-ic { color:#FFB454; }
+
+/* the repository button is the one main link in the overview block */
+.ovw-btn.pill.link { color:#E88B1A; }
+.ovw-btn.pill.link.ovw-btn-main { font-size:1.06rem; padding:11px 20px; gap:10px; }
+.ovw-btn.pill.link.ovw-btn-main .ovw-ic { width:19px; height:19px; }
+.ovw-btn.pill.link:hover { color:#fff; }
+
 }
 
 
@@ -3219,6 +3351,28 @@ a.pill.link { text-decoration:none; display:inline-flex; align-items:center; gap
   .ovw { display:block; }
   .ovw-links { flex-direction:column; align-items:flex-start; gap:8px; margin-top:14px; }
 }
+/* one link colour across the site: the accent orange says "this is a link" */
+a:not(.pill):not(.navbtn):not(.tabbtn) { color:#E88B1A; text-decoration:none;
+  border-bottom:1px solid rgba(232,139,26,.5);
+  transition:color .15s ease, border-bottom-color .15s ease; }
+a:not(.pill):not(.navbtn):not(.tabbtn):hover { color:#FFB454; border-bottom-color:#FFB454; }
+a.dlink, .dlink { color:#E88B1A; border-bottom:1px solid rgba(232,139,26,.5); }
+a.dlink:hover, .dlink:hover { color:#FFB454; border-bottom-color:#FFB454; }
+.ovw a:not(.pill) { font-size:inherit; letter-spacing:inherit; }
+
+/* pills carry the same link language */
+.pill.link { color:#E88B1A; border-color:rgba(232,139,26,.42); }
+.pill.link:hover { color:#fff; border-color:#E88B1A; background:rgba(232,139,26,.16);
+  box-shadow:0 0 0 3px rgba(232,139,26,.08); }
+.pill.link .ovw-ic, .ovw-btn.pill.link .ovw-ic { color:#E88B1A; }
+.pill.link:hover .ovw-ic { color:#FFB454; }
+
+/* the repository button is the one main link in the overview block */
+.ovw-btn.pill.link { color:#E88B1A; }
+.ovw-btn.pill.link.ovw-btn-main { font-size:1.06rem; padding:11px 20px; gap:10px; }
+.ovw-btn.pill.link.ovw-btn-main .ovw-ic { width:19px; height:19px; }
+.ovw-btn.pill.link:hover { color:#fff; }
+
 }
 
 
