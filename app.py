@@ -382,9 +382,11 @@ def chart_title(en: str, ar: str):
 
 
 def leave_box(tool: str, file_name: str, who: str, ar: str = ""):
+    two = (" and " in who) or ("&" in who)
+    v = ("open", "walk", "come", "press") if two else ("opens", "walks", "comes", "presses")
     st.markdown(
-        f'<div class="leave"><div class="en"><b>Shown outside the site</b><br>{who} opens '
-        f'<b>{file_name}</b> in {tool} and walks through it, then comes back here and presses <b>Next</b>.</div></div>',
+        f'<div class="leave"><div class="en"><b>Shown outside the site</b><br>{who} {v[0]} '
+        f'<b>{file_name}</b> in {tool} and {v[1]} through it, then {v[2]} back here and {v[3]} <b>Next</b>.</div></div>',
         unsafe_allow_html=True,
     )
 
@@ -490,7 +492,7 @@ def page_python():
         st.markdown("")
         card("Trains after midnight", "المدة طلعت سالبة، اتصلحت +1440 دقيقة.")
     st.markdown("")
-    chips(["18 outliers removed", "date split to date + time", "27 final columns"])
+    chips(["961 after-midnight durations fixed", "date split to date + time", "27 final columns"])
     with st.expander("Cleaning code (load_data.py)"):
         st.code((HERE / "load_data.py").read_text(encoding="utf-8"), language="python", line_numbers=True)
 
@@ -586,7 +588,7 @@ def page_handled():
         st.markdown("")
         card("After midnight", "الوصول قبل القيام = مدة سالبة. +1440 دقيقة وصلّحت الحساب.")
     with c:
-        card("18 outliers", "أسعار ومُدد مستحيلة اتشالت قبل أي تحليل.")
+        card("No rows dropped", "31,653 صف دخلوا و31,653 طلعوا. القيم اتصلحت، مفيش صف اتشال.")
         st.markdown("")
         card("One fact, four dimensions", "fact_journeys + 4 جداول dimension. كل سؤال بقى استعلام واحد.")
     st.markdown("")
