@@ -120,6 +120,18 @@ a.pill.link {{ text-decoration:none; display:inline-flex; align-items:center; ga
 @media (max-width: 760px) {{
   .ovw {{ display:block; }}
   .ovw-links {{ flex-direction:row; align-items:center; gap:24px; margin-top:12px; text-align:left; }}
+/* the two links are small secondary buttons, not stray text */
+.ovw-links {{ gap:8px; }}
+.ovw-btn.pill.link {{ color:#C6D5E8; background:rgba(18,35,63,.7);
+  border:1px solid rgba(120,150,190,.28); border-radius:999px; padding:7px 13px;
+  font-size:.8rem; letter-spacing:.01em; gap:8px; line-height:1; text-decoration:none; }}
+.ovw-btn.pill.link .ovw-ic {{ color:#7FB3E8; flex:0 0 auto; }}
+.ovw-btn.pill.link:hover {{ color:#fff; border-color:rgba(232,139,26,.75);
+  background:rgba(232,139,26,.14); box-shadow:0 0 0 3px rgba(232,139,26,.08); }}
+.ovw-btn.pill.link:hover .ovw-ic {{ color:#E88B1A; }}
+.ovw-btn.pill.link:focus-visible {{ outline:2px solid #E88B1A; outline-offset:2px; }}
+/* Arabic lines read right to left, so numbers and English words keep their place */
+.ar {{ direction: rtl; unicode-bidi: isolate; }}
 }}
 </style>
 """

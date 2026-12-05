@@ -134,7 +134,8 @@ def tool_strip(active: str = "Python", logos=None) -> str:
         on = " on" if name == active else ""
         if logos and key in logos:
             mime, data = logos[key]
-            mark = (f'<img src="data:{mime};base64,{data}" alt="{name}" '
+            mark = (f'<img src="data:{mime};base64,{data}" alt="{name}" loading="lazy" '
+                    f'decoding="async" '
                     f'style="height:46px;max-width:110px;object-fit:contain;object-position:left center">')
         else:
             mark = logo(key, 56)
