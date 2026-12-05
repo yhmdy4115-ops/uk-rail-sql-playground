@@ -381,11 +381,10 @@ def chart_title(en: str, ar: str):
     st.markdown(f'<div class="en"><b>{en}</b></div><div class="ar sub ta-l">{ar}</div>', unsafe_allow_html=True)
 
 
-def leave_box(tool: str, file_name: str, who: str, ar: str):
+def leave_box(tool: str, file_name: str, who: str, ar: str = ""):
     st.markdown(
         f'<div class="leave"><div class="en"><b>Shown outside the site</b><br>{who} opens '
-        f'<b>{file_name}</b> in {tool} and walks through it, then comes back here and presses <b>Next</b>.</div>'
-        f'<div class="ar sub">{ar}</div></div>',
+        f'<b>{file_name}</b> in {tool} and walks through it, then comes back here and presses <b>Next</b>.</div></div>',
         unsafe_allow_html=True,
     )
 
@@ -522,19 +521,17 @@ def page_tools():
     elif pick == "Excel":
         leave_box("Excel", "the project Excel file", "Youssef",
                   "يوسف يفتح ملف Excel بتاع المشروع ويشرح منه، وبعدين يرجع هنا ويدوس Next.")
-        chips(["PivotTable per route", "Month and cause filters", "KPIs on top"])
+        chips(["9 sheets, 7 pivots", "15 charts", "4 KPIs on top"])
         note("Excel is for the quick look. Same numbers as the site.")
     elif pick == "Power BI":
         st.markdown(
             '<div class="leave"><div class="en"><b>Shown outside the site</b><br>'
             'Habiba &amp; Ahmed Fattouh open <b>the project Power BI file</b> in Power BI Desktop: '
             'Habiba on the visualizations, Ahmed Fattouh on the model. Then they come back here and '
-            'press <b>Next</b>.</div>'
-            '<div class="ar sub">حبيبة وأحمد فتوح بيفتحوا ملف Power BI بتاع المشروع: حبيبة بتعمل '
-            'الرسومات وأحمد فتوح بيعمل الموديل، وبعدين يرجعوا هنا ويدوسوا Next.</div></div>',
+            'press <b>Next</b>.</div></div>',
             unsafe_allow_html=True,
         )
-        chips(["Same star schema", "3 pages", "KPIs and filters"])
+        chips(["5 pages", "15 KPI cards, 4 slicers", "Fact_Rides + Dim_Station, Dim_Date"])
     else:
         leave_box("Tableau", "the project Tableau file", "Hassan and Ahmed",
                   "حسن وأحمد بيفتحوا ملف Tableau بتاع المشروع ويشرحوا منه، وبعدين يرجعوا هنا ويدوسوا Next.")
