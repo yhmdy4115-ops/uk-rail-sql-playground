@@ -109,7 +109,7 @@
   }
 
   function loadPresets() {
-    if (!PRESETS) PRESETS = fetch('presets.json').then(function (r) { return r.json(); }).then(function (d) { PRESETS = d; return d; });
+    if (!PRESETS) PRESETS = fetch('presets.json?v=' + ((window.__V && window.__V.presets) || '1')).then(function (r) { return r.json(); }).then(function (d) { PRESETS = d; return d; });
     return PRESETS;
   }
 
@@ -247,19 +247,9 @@
     if (!ta || !code) return;
     var pre = code.parentElement;
     function sync() { pre.scrollTop = ta.scrollTop; pre.scrollLeft = ta.scrollLeft; }
-    // grow the box with the content so the whole query stays visible, up to a cap
-    function autosize() {
-      var MIN = 150, MAX = 360;
-      ta.style.height = 'auto';
-      var need = ta.scrollHeight + (ta.offsetHeight - ta.clientHeight);
-      var h = Math.min(Math.max(need, MIN), MAX);
-      ta.style.height = h + 'px';
-      ta.style.overflowY = need > MAX ? 'auto' : 'hidden';
-    }
     function paint() {
       code.textContent = ta.value + '\n';
       if (window.Prism) Prism.highlightElement(code);
-      autosize();
       sync();
     }
     ta.addEventListener('input', paint);
@@ -267,7 +257,6 @@
     ta.addEventListener('keyup', sync);
     ta.addEventListener('change', paint);
     window.__paintSql = paint;
-    window.addEventListener('resize', autosize);
     paint();
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', initEditor);

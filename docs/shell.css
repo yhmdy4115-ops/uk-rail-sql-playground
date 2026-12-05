@@ -202,7 +202,7 @@ pre.code .token, pre.hl .token.italic { font-style: italic; }
   position: relative; display: block; background: transparent; color: transparent;
   caret-color: #E88B1A; resize: vertical; overflow: auto; tab-size: 4;
   border: 1px solid rgba(127,179,232,.28); border-radius: 12px;
-  min-height: 150px; max-height: 360px;
+  height: 150px;
 }
 .editor #sqlinput::selection { background: rgba(232,139,26,.30); color: transparent; }
 .editor #sqlinput:focus { border-color: #E88B1A; box-shadow: 0 0 0 3px rgba(232,139,26,.15); }
