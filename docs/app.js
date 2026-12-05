@@ -7,7 +7,7 @@
 
   /* ---- reset a chart back to the view it opened with ---- */
   var PLOT_CONF = { responsive: true, displayModeBar: 'hover', displaylogo: false,
-                    modeBarButtons: [['resetScale2d']] };
+                    showTips: false, modeBarButtons: [['resetScale2d']] };
 
   function axisRanges(gd) {
     var out = {}, fl = gd && gd._fullLayout;
