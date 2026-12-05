@@ -237,3 +237,27 @@
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', wire);
   else wire();
 })();
+
+/* live SQL editor: mirror the textarea into a Prism-coloured layer */
+(function () {
+  function initEditor() {
+    var ta = document.getElementById('sqlinput');
+    var code = document.getElementById('hlcode');
+    if (!ta || !code) return;
+    var pre = code.parentElement;
+    function paint() {
+      code.textContent = ta.value + '\n';
+      if (window.Prism) Prism.highlightElement(code);
+      sync();
+    }
+    function sync() { pre.scrollTop = ta.scrollTop; pre.scrollLeft = ta.scrollLeft; }
+    ta.addEventListener('input', paint);
+    ta.addEventListener('scroll', sync);
+    ta.addEventListener('keyup', sync);
+    ta.addEventListener('change', paint);
+    window.__paintSql = paint;
+    paint();
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', initEditor);
+  else initEditor();
+})();
