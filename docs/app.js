@@ -96,6 +96,7 @@
       lastPreset = +q.dataset.preset;
       var ta = document.getElementById('sqlinput');
       ta.value = PRESETS[lastPreset].sql;
+      if (window.__paintSql) window.__paintSql();
       runSql();
       return;
     }
@@ -245,17 +246,28 @@
     var code = document.getElementById('hlcode');
     if (!ta || !code) return;
     var pre = code.parentElement;
+    function sync() { pre.scrollTop = ta.scrollTop; pre.scrollLeft = ta.scrollLeft; }
+    // grow the box with the content so the whole query stays visible, up to a cap
+    function autosize() {
+      var MIN = 150, MAX = 360;
+      ta.style.height = 'auto';
+      var need = ta.scrollHeight + (ta.offsetHeight - ta.clientHeight);
+      var h = Math.min(Math.max(need, MIN), MAX);
+      ta.style.height = h + 'px';
+      ta.style.overflowY = need > MAX ? 'auto' : 'hidden';
+    }
     function paint() {
       code.textContent = ta.value + '\n';
       if (window.Prism) Prism.highlightElement(code);
+      autosize();
       sync();
     }
-    function sync() { pre.scrollTop = ta.scrollTop; pre.scrollLeft = ta.scrollLeft; }
     ta.addEventListener('input', paint);
     ta.addEventListener('scroll', sync);
     ta.addEventListener('keyup', sync);
     ta.addEventListener('change', paint);
     window.__paintSql = paint;
+    window.addEventListener('resize', autosize);
     paint();
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', initEditor);
