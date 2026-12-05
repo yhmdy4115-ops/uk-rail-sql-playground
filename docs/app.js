@@ -1,32 +1,26 @@
 /* app.js - station navigation, charts, counters, tabs for the static build */
-(function () {
-  var SPECS = JSON.parse(document.getElementById('chart-specs').textContent || '{}');
-  var KEYS = Array.prototype.map.call(document.querySelectorAll('.station'), function (s) { return s.dataset.key; });
-  var rendered = {};
-  var current = KEYS[0];
-
   /* ---- reset a chart back to the view it opened with ---- */
-  var PLOT_CONF = { responsive: true, displayModeBar: 'hover', displaylogo: false,
+var PLOT_CONF = { responsive: true, displayModeBar: 'hover', displaylogo: false,
                     showTips: false, modeBarButtons: [['resetScale2d']] };
 
-  function axisRanges(gd) {
+function axisRanges(gd) {
     var out = {}, fl = gd && gd._fullLayout;
     if (!fl) return out;
     Object.keys(fl).forEach(function (k) {
       if (/^[xy]axis\d*$/.test(k) && fl[k] && fl[k].range) out[k] = fl[k].range.slice();
     });
     return out;
-  }
+}
 
-  function resetView(gd) {
+function resetView(gd) {
     if (!gd || !gd._fullLayout || !gd._resetRanges) return;
     var rel = {};
     Object.keys(gd._resetRanges).forEach(function (k) { rel[k + '.range'] = gd._resetRanges[k]; });
     if (!Object.keys(rel).length) return;
     Plotly.relayout(gd, rel);
-  }
+}
 
-  function attachReset(el, gd) {
+function attachReset(el, gd) {
     gd._resetRanges = axisRanges(gd);
     if (!Object.keys(gd._resetRanges).length) return;  /* pie and other axis-less charts: nothing to reset */
     el.classList.add('hasreset');
@@ -40,7 +34,13 @@
     b.innerHTML = '<span class="rv-ic" aria-hidden="true">&#8634;</span><span class="rv-lb">Reset</span>';
     b.addEventListener('click', function (ev) { ev.preventDefault(); ev.stopPropagation(); resetView(gd); });
     el.appendChild(b);
-  }
+}
+
+(function () {
+  var SPECS = JSON.parse(document.getElementById('chart-specs').textContent || '{}');
+  var KEYS = Array.prototype.map.call(document.querySelectorAll('.station'), function (s) { return s.dataset.key; });
+  var rendered = {};
+  var current = KEYS[0];
 
   function chartsFor(key) {
     var sec = document.getElementById('st-' + key);
