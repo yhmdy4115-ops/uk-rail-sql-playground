@@ -215,8 +215,10 @@
       ta.style.height = '0px';
       var pre = code.parentElement;
       ta.style.height = Math.max(pre.scrollHeight, 44) + 2 + 'px';
+      el._w = pre.clientWidth;
     }
     el._paint = paint;
+    el._w = 0;
     var rb = el.querySelector('.nbrun');
     if (rb) rb.disabled = !py;
     ta.addEventListener('input', paint);
@@ -398,6 +400,15 @@
     }).catch(function (err) {
       root.innerHTML = '<div class="err">could not load the notebook: ' + esc(err) + '</div>';
     });
+    /* the cells are built while the Tools station is still hidden, so measure
+       again as soon as they get a real width */
+    function repaint() {
+      root.querySelectorAll('.nbcell.code').forEach(function (el) {
+        var pre = el.querySelector('pre.hl');
+        if (pre && pre.clientWidth && pre.clientWidth !== el._w) el._paint();
+      });
+    }
+    if (window.ResizeObserver) new ResizeObserver(repaint).observe(root);
     window.addEventListener('resize', function () {
       clearTimeout(window.__nbResize);
       window.__nbResize = setTimeout(function () {
