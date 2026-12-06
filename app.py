@@ -421,11 +421,11 @@ def show_preset(i: int, height: int = 380):
 def page_home():
     st.markdown(
         '<div class="hero"><div class="tag">DEPI ROUND 5 · JUNIOR DATA ANALYST · EL FAYOUM</div>'
-        "<h1>Four storms. Four months. One question.</h1><div class=\"rule\"></div>"
+        "<h1>UK National Rail Rides</h1><div class=\"rule\"></div>"
         "<p>UK train tickets, January to April 2024.<br>From a raw file to a decision.</p></div>",
         unsafe_allow_html=True,
     )
-    st.markdown('<div class="ar sub ta-l">أربع عواصف في أربع شهور. من ملف خام لحد قرار.</div>', unsafe_allow_html=True)
+    st.markdown('<div class="ar sub ta-l">تذاكر القطر البريطاني، من يناير لأبريل 2024. من ملف خام لحد قرار.</div>', unsafe_allow_html=True)
     st.markdown("")
     overview_block()
     chips(["<b>Henk</b> · January", "<b>Isha</b> · January", "<b>Jocelyn</b> · January", "<b>Kathleen</b> · April"])
