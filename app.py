@@ -515,8 +515,6 @@ def page_python():
         f'<a class="dlink" href="{NBPY_URL}" target="_blank" rel="noopener">clean_data.ipynb &#8599;</a></div>',
         unsafe_allow_html=True,
     )
-    with st.expander("Cleaning code (load_data.py)"):
-        st.code((HERE / "load_data.py").read_text(encoding="utf-8"), language="python", line_numbers=True)
 
 
 def page_sql():

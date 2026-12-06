@@ -27,7 +27,7 @@ CREATE TABLE stg_railway_raw (
 
 -- change the path to where railway.csv is on your machine
 BULK INSERT stg_railway_raw
-FROM 'D:\كتب\DEPI_R5_EL_FAYOUM_JDA\Capston_Project\railway.csv'
+FROM 'C:\path\to\railway.csv'
 WITH (
     FIRSTROW = 2,
     FIELDTERMINATOR = ',',
