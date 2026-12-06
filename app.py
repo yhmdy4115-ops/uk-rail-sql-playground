@@ -437,7 +437,7 @@ def page_home():
     st.markdown("")
     a, b, c = st.columns(3)
     with a:
-        card("Where the money comes from", "الفئة الأولى 9.7% من التذاكر و20.1% من الإيراد.")
+        card("Where the money comes from", "الفئة الأولى 9.7% من التذاكر و20.1% من الإيراد. الإجمالي 741,921 جنيه إسترليني.")
     with b:
         card("Where service breaks", "86.8% في المعاد. الإشارات والطواقم والأعطال = 59.6% من الحوادث.")
     with c:
