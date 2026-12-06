@@ -6,8 +6,10 @@ runs: a number jumps to the wrong end, a percent sign lands before its digits, a
 two numbers swap places. Wrapping each Latin/number run in <bdi dir="ltr"> pins it
 where it was written, whatever the paragraph direction.
 
-The transform only touches text nodes: script and style bodies, JSON payloads and
-tag attributes are left exactly as they are.
+The transform only touches text nodes: script, style, pre and code bodies, JSON
+payloads and tag attributes are left exactly as they are. Code blocks in particular
+must not be split, because an isolating tag dropped inside an HTML entity such as
+&#x27; or -&gt; makes the browser print the entity literally.
 """
 import re
 
@@ -15,7 +17,7 @@ ARABIC = re.compile(r'[\u0600-\u06FF\u0750-\u077F\u08A0-\u08FF\uFB50-\uFDFF\uFE7
 # a run of Latin letters and/or digits, allowing the inner punctuation that belongs
 # to it: 59.6%  2,486  96,753  Power BI  star schema  154 + 178
 RUN = re.compile(r'[A-Za-z0-9][A-Za-z0-9 .,:%+_\-/]*[A-Za-z0-9%]|[A-Za-z0-9]')
-SKIP = re.compile(r'<(script|style)\b[^>]*>.*?</\1\s*>', re.S | re.I)
+SKIP = re.compile(r'<(script|style|pre|code)\b[^>]*>.*?</\1\s*>', re.S | re.I)
 TAG = re.compile(r'<[^>]*>')
 OPEN = '<bdi dir="ltr">'
 
