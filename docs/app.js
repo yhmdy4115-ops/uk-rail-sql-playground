@@ -83,6 +83,7 @@ function attachReset(el, gd) {
     document.querySelectorAll('.navbtn').forEach(function (b) { b.classList.toggle('on', b.dataset.go === key); });
     window.scrollTo({ top: 0, behavior: 'auto' });
     chartsFor(key);
+    if (key === 'tools' && window.__primePy) window.__primePy();
     if (push !== false && history.replaceState) history.replaceState(null, '', '#' + key);
   }
 
@@ -118,6 +119,7 @@ function attachReset(el, gd) {
       var st = document.getElementById('st-tools');
       st.querySelectorAll('.toolpanel').forEach(function (p) { p.classList.toggle('on', p.dataset.tool === name); });
       if (name === 'SQL Server') primeDb();
+      if (name === 'Python' && window.__primePy) window.__primePy();
       return;
     }
     var sp = e.target.closest('.subpills .pill');
@@ -126,6 +128,7 @@ function attachReset(el, gd) {
       box.querySelectorAll('.subpills .pill').forEach(function (b) { b.classList.toggle('on', b === sp); });
       box.querySelectorAll('.subpane').forEach(function (p) { p.classList.toggle('on', p.dataset.view === sp.dataset.view); });
       if (sp.dataset.view === 'play') primeDb();
+      if (sp.dataset.view === 'nb' && window.__primePy) window.__primePy();
       return;
     }
     var q = e.target.closest('.pgq');
