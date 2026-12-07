@@ -84,6 +84,7 @@ function attachReset(el, gd) {
     window.scrollTo({ top: 0, behavior: 'auto' });
     chartsFor(key);
     if (key === 'tools' && window.__primePy) window.__primePy();
+    if (key === 'docs') primeDocs();
     if (push !== false && history.replaceState) history.replaceState(null, '', '#' + key);
   }
 
@@ -106,6 +107,18 @@ function attachReset(el, gd) {
   window.addEventListener('hashchange', function () { go(location.hash.slice(1), false); });
   go((location.hash || '').slice(1) || KEYS[0], false);
 })();
+
+/* the document viewer is only fetched when its station opens */
+function primeDocs() {
+  if (window.__primePdf) { window.__primePdf(); return; }
+  if (window.__pdfLoading) return;
+  window.__pdfLoading = true;
+  var s = document.createElement('script');
+  s.src = 'pdfview.js?v=' + ((window.__V && window.__V['pdfview.js']) || '1');
+  s.onload = function () { if (window.__primePdf) window.__primePdf(); };
+  document.head.appendChild(s);
+}
+window.__primeDocs = primeDocs;
 
 /* ---- tools station: tool tabs, sub tabs, in-browser SQL (sql.js) ---- */
 (function () {

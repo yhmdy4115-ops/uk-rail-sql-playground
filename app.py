@@ -289,6 +289,8 @@ ICONS = {
     "handled": '<path d="M12 3l8 3v6c0 5-3.4 8.3-8 9-4.6-.7-8-4-8-9V6z"/><path d="M9 12l2 2 4-4"/>',
     "results": '<path d="M5 21V4"/><path d="M5 4h13l-2 4 2 4H5"/>',
     "close": '<path d="M6 21V4"/><path d="M6 4h11l-1.5 4L17 12H6"/>',
+    "docs": '<path d="M4 5a2 2 0 0 1 2-2h11a2 2 0 0 1 2 2v16H6a2 2 0 0 1-2-2z"/>'
+            '<path d="M8 7h7"/><path d="M8 11h7"/><path d="M8 15h4"/>',
 }
 
 
@@ -305,6 +307,7 @@ STOPS = [
     ("handled", "Handling", "إزاي اتعاملنا"),
     ("results", "Results", "النتايج"),
     ("close", "Close", "الختام"),
+    ("docs", "Docs", "الوثيقة"),
 ]
 KEYS = [s[0] for s in STOPS]
 TITLES = {s[0]: s[1] for s in STOPS}
@@ -329,7 +332,7 @@ def nav_buttons(current: str):
     c1, c2, c3 = st.columns([1, 2, 1])
     if i > 0:
         c1.button(f"◀ {STOPS[i-1][1]}", key=f"prev_{current}", on_click=go, args=(KEYS[i - 1],))
-    if i < len(KEYS) - 1:
+    if i < len(KEYS) - 1 and KEYS[i + 1] != "docs":
         c3.button(f"{STOPS[i+1][1]} ▶", key=f"next_{current}", on_click=go, args=(KEYS[i + 1],))
 
 
@@ -776,9 +779,51 @@ def preset_chart(preset, df):
 # --------------------------------------------------------------------------
 # Sidebar nav + dispatch
 # --------------------------------------------------------------------------
+BOOK_HTML = (
+    '<div class="book" id="book" data-src="assets/docs/UK_National_Rail_Project_Documentation.pdf">'
+    '<div class="bookbar">'
+    '<button class="pill" id="bkprev" type="button" title="Previous page \u00b7 \u0627\u0644\u0635\u0641\u062d\u0629 \u0627\u0644\u0644\u064a \u0641\u0627\u062a\u062a">\u25c0 Prev</button>'
+    '<span class="bkcount"><span id="bkpage">\u2013</span> / <span id="bkpages">\u2013</span></span>'
+    '<button class="pill" id="bknext" type="button" title="Next page \u00b7 \u0627\u0644\u0635\u0641\u062d\u0629 \u0627\u0644\u0644\u064a \u062c\u0627\u064a\u0629">Next \u25b6</button>'
+    '<button class="pill on" id="bkfit" type="button" title="Fit width or fit the whole page">Fit width</button>'
+    '<span class="bkstat" id="bkstat">the document loads when you open this page</span>'
+    '</div>'
+    '<div class="bookframe" id="bookframe"><canvas id="bkcanvas"></canvas></div>'
+    '</div>'
+)
+
+
+def page_docs():
+    stage_header("07", "Documentation",
+                 "The project document, page by page.",
+                 "الوثيقة، صفحة بصفحة.", "docs")
+    st.markdown(
+        '<div class="en">One document holds the whole project: the raw data, the cleaning decisions, '
+        'the star schema, the tests, and the dashboards. Turn its pages here, nothing to download.</div>'
+        '<div class="ar sub ta-l">وثيقة واحدة فيها المشروع كله: الداتا الخام، قرارات التنضيف، '
+        'الـ <bdi dir="ltr">star schema</bdi>، الاختبارات، والداشبوردات. اقلب صفحاتها من هنا، '
+        'من غير أي تحميل.</div>',
+        unsafe_allow_html=True,
+    )
+    st.markdown("")
+    st.markdown(BOOK_HTML, unsafe_allow_html=True)
+    st.markdown("")
+    st.markdown(
+        f'<div class="en small-note">If the site itself cannot be opened, the same project as a deck: '
+        f'<a class="dlink" href="{PPTX_URL}" target="_blank" rel="noopener">'
+        f'UK_National_Rail_Project_Presentation.pptx &#8599;</a></div>'
+        f'<div class="ar small-note ta-l">لو الموقع نفسه مفتحش، نفس المشروع في ملف عرض: '
+        f'<a class="dlink" href="{PPTX_URL}" target="_blank" rel="noopener">الباوربوينت</a></div>',
+        unsafe_allow_html=True,
+    )
+    st.markdown("")
+    nav_buttons("docs")
+
+
 PAGES = {
     "home": page_home, "data": page_data, "tools": page_tools, "problems": page_problems,
     "handled": page_handled, "results": page_results, "close": page_close,
+    "docs": page_docs,
 }
 
 if "nav" not in st.session_state:
@@ -803,6 +848,7 @@ st.markdown(theme_v6.css(), unsafe_allow_html=True)
 
 _STATION_IMG = {k: b64(f"assets/stations/{k}.jpg") for k in
                 ["home", "data", "tools", "problems", "handled", "results", "close"]}
+_STATION_IMG["docs"] = _STATION_IMG["close"]
 
 
 def stage_header(no: str, title: str, sub_en: str, sub_ar: str, key: str = "home"):
@@ -866,6 +912,7 @@ XLSX_URL = "https://github.com/hassanmhsalem-dot/UK-Train-Rides/blob/main/1-UK_T
 PBIX_URL = "https://github.com/hassanmhsalem-dot/UK-Train-Rides/blob/main/2-UK_Train_Rides_PowerBI_Dashboard.pbix"
 TWBX_URL = "https://github.com/hassanmhsalem-dot/UK-Train-Rides/blob/main/3-UK_Train_Rides_Tableau_Dashboard.twbx"
 NBPY_URL = "https://github.com/hassanmhsalem-dot/UK-Train-Rides/blob/main/clean_data.ipynb"
+PPTX_URL = "https://github.com/hassanmhsalem-dot/UK-Train-Rides/blob/main/UK_National_Rail_Project_Presentation.pptx"
 SQL_DIR_URL = "https://github.com/hassanmhsalem-dot/UK-Train-Rides/tree/main/SQL_Pipeline"
 
 
