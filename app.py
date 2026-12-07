@@ -543,6 +543,46 @@ def page_sql():
         pipeline_tab()
 
 
+def dash_viewer(app_name, file_name, pages, tabs_at="bottom", lead_en="", lead_ar="", extra=None):
+    """A frame shaped like the tool's own window: title bar, page tabs, one page."""
+    first = pages[0]
+    extra = extra or []
+    tabs = ''.join(
+        f'<button class="dview-tab{" on" if k == 0 else ""}" type="button" data-i="{k}" '
+        f'data-img="assets/dash/{img}" data-name="{name}" '
+        f'data-cap="{app_name} \u00b7 {name} \u00b7 {fig}">{name}</button>'
+        for k, (img, name, fig) in enumerate(pages))
+    tabs += ''.join(
+        f'<button class="dview-tab" type="button" data-kind="{kind}" data-name="{label}" '
+        f'data-cap="{app_name} \u00b7 {label} \u00b7 read from the file">{label}</button>'
+        for label, kind in extra)
+    strip = f'<div class="dview-tabs">{tabs}</div>'
+    head = (
+        f'<div class="dview-bar"><span class="dview-app">{app_name}</span>'
+        f'<span class="dview-file">{file_name}</span>'
+        '<span class="dview-tools">'
+        '<button class="dview-btn" type="button" data-act="out" title="Zoom out">\u2212</button>'
+        '<button class="dview-btn" type="button" data-act="fit" title="Fit the page">Fit</button>'
+        '<button class="dview-btn" type="button" data-act="in" title="Zoom in">+</button>'
+        '<button class="dview-btn" type="button" data-act="full" title="Fullscreen">\u26f6</button>'
+        f'<span class="dview-count"><b>1</b> / {len(pages) + len(extra)}</span></span></div>')
+    lead = ''
+    if lead_en:
+        lead = f'<div class="en"><b>{lead_en}</b></div><div class="ar sub ta-l">{lead_ar}</div>'
+    st.markdown(
+        lead +
+        f'<div class="dview" data-pos="{tabs_at}" tabindex="0" aria-label="{app_name} pages">'
+        + head
+        + (strip if tabs_at == 'top' else '')
+        + f'<div class="dview-stage"><img class="dview-img" src="assets/dash/{first[0]}" '
+          f'alt="{app_name} {first[1]}" loading="lazy" decoding="async">'
+        + ''.join(f'<div class="dview-panel" data-panel="{kind}" hidden></div>' for _, kind in extra)
+        + '</div>'
+        + (strip if tabs_at == 'bottom' else '')
+        + f'<div class="dview-cap">{app_name} \u00b7 {first[1]} \u00b7 {first[2]}</div></div>',
+        unsafe_allow_html=True)
+
+
 def page_tools():
     stage_header("02", "Tools", "Four tools, and each one did a different job.",
                  "أربع أدوات، وكل واحدة عملت حاجة مختلفة.", "tools")
@@ -561,6 +601,13 @@ def page_tools():
                   url=XLSX_URL)
         chips(["9 sheets, 7 pivots", "15 charts", "7 KPIs on top"])
         note("Excel is for the quick look. Same numbers as the site.")
+        dash_viewer(
+            "Excel", "1-UK_Train_Rides_Excel_Dashboard.xlsx",
+            [("excel-dashboard.jpg", "01_Dashboard",
+              "Figure 1, page 15 of the project documentation")],
+            tabs_at="bottom",
+            lead_en="The dashboard, as it is in the file",
+            lead_ar="\u0627\u0644\u062f\u0627\u0634\u0628\u0648\u0631\u062f \u0632\u064a \u0645\u0627 \u0647\u0648 \u0641\u064a \u0627\u0644\u0645\u0644\u0641.")
     elif pick == "Power BI":
         st.markdown(
             '<div class="leave"><div class="en"><b>Shown outside the site</b><br>'
@@ -572,11 +619,29 @@ def page_tools():
             unsafe_allow_html=True,
         )
         chips(["5 pages", "15 KPI cards, 4 slicers", "Fact_Rides + Dim_Station, Dim_Date"])
+        dash_viewer(
+            "Power BI", "2-UK_Train_Rides_PowerBI_Dashboard.pbix",
+            [("pbi-overview.jpg", "Overview", "Figure B1, page 33 of the project documentation"),
+             ("pbi-revenue-routes.jpg", "Revenue & Routes", "Figure B2, page 33"),
+             ("pbi-tickets-customers.jpg", "Tickets & Customers", "Figure B3, page 34"),
+             ("pbi-performance-refunds.jpg", "Performance & Refunds", "Figure B4, page 34")],
+            tabs_at="bottom",
+            lead_en="The report pages, as they are in the file",
+            lead_ar="\u0635\u0641\u062d\u0627\u062a \u0627\u0644\u062a\u0642\u0631\u064a\u0631 \u0632\u064a \u0645\u0627 \u0647\u064a \u0641\u064a \u0627\u0644\u0645\u0644\u0641.",
+            extra=[("Model", "model"), ("Measures", "measures")])
     else:
         leave_box("Tableau", "the project Tableau file", "Hassan and Ahmed",
                   "حسن وأحمد بيفتحوا ملف Tableau بتاع المشروع ويشرحوا منه، وبعدين يرجعوا هنا ويدوسوا Next.",
                   url=TWBX_URL)
         chips(["Top 10 stations ranked", "Delay causes ranked", "4 dashboards + a story"])
+        dash_viewer(
+            "Tableau", "3-UK_Train_Rides_Tableau_Dashboard.twbx",
+            [("tableau-revenue-overview.jpg", "Revenue Overview", "Figure 3, page 16 of the project documentation"),
+             ("tableau-passenger-ticketing.jpg", "Passenger & Ticketing Analysis", "Figure B5, page 35"),
+             ("tableau-routes-stations.jpg", "Routes & Stations Analysis", "Figure B6, page 35")],
+            tabs_at="top",
+            lead_en="The dashboards, as they are in the file",
+            lead_ar="\u0627\u0644\u062f\u0627\u0634\u0628\u0648\u0631\u062f\u0627\u062a \u0632\u064a \u0645\u0627 \u0647\u064a \u0641\u064a \u0627\u0644\u0645\u0644\u0641.")
     st.markdown("")
     nav_buttons("tools")
 

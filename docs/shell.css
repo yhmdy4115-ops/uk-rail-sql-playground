@@ -448,3 +448,54 @@ a.dlink:hover, .dlink:hover { color:#FFB454; border-bottom-color:#FFB454; }
 .sqf-orig summary{cursor:pointer;font-size:12px;color:#8FA6C4;margin-top:6px}
 .sqf.bad{border-color:#E86A6A}
 .sqf-title{margin:16px 0 4px;font-size:14px;color:#DCE7F5}
+
+/* the dashboards, as images inside their own tool pane */
+.dashgal{display:grid;gap:14px;margin:14px 0}
+.dashfig{margin:0;border:1px solid rgba(255,255,255,.10);border-radius:12px;overflow:hidden;background:rgba(255,255,255,.02)}
+.dashfig img{display:block;max-width:100%;height:auto;margin:0 auto}
+.dashfig figcaption{font-size:12px;color:#8FA6C4;padding:8px 11px;border-top:1px solid rgba(255,255,255,.06)}
+
+/* dashboard viewers: each tool's own window around the real pages */
+.dview{border:1px solid rgba(255,255,255,.13);border-radius:14px;overflow:hidden;background:#0A1526;margin:16px 0}
+.dview:focus{outline:none;border-color:rgba(232,139,26,.55)}
+.dview-bar{display:flex;align-items:center;gap:10px;padding:8px 12px;background:rgba(255,255,255,.045);border-bottom:1px solid rgba(255,255,255,.09);font-size:13px;color:#C6D5E8;min-width:0}
+.dview-app{font-weight:700;color:#EAF1FA;white-space:nowrap}
+.dview-file{color:#8FA6C4;font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+.dview-tools{margin-left:auto;display:flex;align-items:center;gap:5px;flex:none}
+.dview-btn{font:inherit;font-size:12px;line-height:1;padding:5px 9px;border-radius:7px;border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.04);color:#C6D5E8;cursor:pointer}
+.dview-btn:hover{border-color:rgba(232,139,26,.55);color:#F3D9B4}
+.dview-count{font-size:12px;color:#9FB6D4;margin-left:6px;font-variant-numeric:tabular-nums}
+.dview-count b{color:#EAF1FA}
+.dview-stage{background:#08111F;display:flex;justify-content:center;align-items:flex-start;max-height:72vh;overflow:hidden}
+.dview-img{display:block;max-width:100%;height:auto}
+.dview-tabs{display:flex;gap:2px;overflow-x:auto;padding:6px 8px;background:rgba(255,255,255,.03);scrollbar-width:thin}
+.dview[data-pos="top"] .dview-tabs{border-bottom:1px solid rgba(255,255,255,.09)}
+.dview[data-pos="bottom"] .dview-tabs{border-top:1px solid rgba(255,255,255,.09)}
+.dview-tab{font:inherit;font-size:12.5px;padding:6px 12px;border-radius:8px;border:1px solid transparent;background:transparent;color:#9FB6D4;cursor:pointer;white-space:nowrap}
+.dview-tab:hover{color:#EAF1FA}
+.dview-tab.on{background:rgba(232,139,26,.17);border-color:rgba(232,139,26,.45);color:#F6E2C6}
+.dview-cap{font-size:12px;color:#8FA6C4;padding:7px 12px;border-top:1px solid rgba(255,255,255,.07)}
+.dview:fullscreen{display:flex;flex-direction:column;width:100vw;height:100vh;border-radius:0;margin:0}
+.dview:fullscreen .dview-stage{flex:1;max-height:none;align-items:center;overflow:auto}
+.dview:fullscreen .dview-img{max-height:100%;width:auto}
+@media (max-width:560px){
+  .dview-bar{flex-wrap:wrap;gap:6px}
+  .dview-file{display:none}
+  .dview-stage{max-height:58vh}
+  .dview-tab{font-size:12px;padding:6px 10px}
+}
+
+/* the Power BI model and measures, read from the file */
+.dview-panel{width:100%;padding:14px 14px 16px}
+.modelhead{margin:0 0 10px;color:#DCE7F5;font-size:13px}
+.modelscroll{overflow:auto;border:1px solid rgba(255,255,255,.08);border-radius:10px;background:#08111F}
+.modelmap{display:block;width:100%;height:auto;min-width:720px}
+.dview:fullscreen .modelmap{width:100%}
+.measgroup{margin:14px 0}
+.measgroup-h{font-weight:700;color:#E88B1A;font-size:13px;margin-bottom:6px}
+.meas{border:1px solid rgba(255,255,255,.09);border-radius:10px;padding:9px 11px;margin:8px 0;background:rgba(255,255,255,.02)}
+.meas-h{display:flex;flex-wrap:wrap;gap:8px;align-items:baseline;margin-bottom:6px;color:#EAF1FA;font-size:13px}
+.meas-tags{display:flex;gap:5px;flex-wrap:wrap}
+.meas-tag{font-size:11px;padding:1px 7px;border-radius:999px;background:rgba(232,139,26,.14);color:#F3D9B4}
+.meas pre.code{margin:0;max-height:280px;overflow:auto}
+@media (max-width:560px){ .dview-panel{padding:10px} .modelmap{min-width:640px} }
