@@ -870,6 +870,44 @@
         b.addEventListener('input', sync);
         wrap.appendChild(lo); wrap.appendChild(track); wrap.appendChild(hi);
         el.appendChild(wrap); el.appendChild(a); el.appendChild(b);
+
+        /* the two native inputs only expose 9px thumbs, which is unusable once the
+           dashboard is scaled down: make the visible track itself clickable and
+           draggable. Moving the nearer handle updates the fill live and redraws once,
+           on pointerup, so the rebuild does not kill the drag. */
+        var dragging = null;
+        function applyFraction(fx) {
+          var v0 = +a.value, v1 = +b.value;
+          var val = Math.round(f.min + Math.min(1, Math.max(0, fx)) * (f.max - f.min));
+          if (dragging === 'lo') { v0 = Math.min(val, v1); a.value = v0; }
+          else { v1 = Math.max(val, v0); b.value = v1; }
+          fill.style.left = ((v0 - f.min) / (f.max - f.min) * 100) + '%';
+          fill.style.width = ((v1 - v0) / (f.max - f.min) * 100) + '%';
+          if (v0 === f.min && v1 === f.max) delete state.quick[f.field];
+          else state.quick[f.field] = { range: [v0, v1] };
+        }
+        track.addEventListener('pointerdown', function (ev) {
+          var r = track.getBoundingClientRect();
+          var fx = (ev.clientX - r.left) / (r.width || 1);
+          var val = f.min + fx * (f.max - f.min);
+          dragging = Math.abs(val - +a.value) <= Math.abs(val - +b.value) ? 'lo' : 'hi';
+          if (track.setPointerCapture) { try { track.setPointerCapture(ev.pointerId); } catch (e) {} }
+          applyFraction(fx);
+          ev.preventDefault();
+        });
+        track.addEventListener('pointermove', function (ev) {
+          if (!dragging) return;
+          var r = track.getBoundingClientRect();
+          applyFraction((ev.clientX - r.left) / (r.width || 1));
+        });
+        function endDrag() {
+          if (!dragging) return;
+          dragging = null;
+          draw();
+        }
+        track.addEventListener('pointerup', endDrag);
+        track.addEventListener('pointercancel', endDrag);
+        track.style.cursor = 'pointer';
       } else {
         var btn = document.createElement('button');
         btn.className = 'ukr-filter-btn';

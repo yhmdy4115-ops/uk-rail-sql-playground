@@ -123,7 +123,8 @@
   margin-top: 1px;
 }
 .ukr-range-end { font-size: 8.5px; color: #b9def1; width: 12px; text-align: center; }
-.ukr-range-track { position: relative; flex: 1; height: 2px; background: #47697d; border-radius: 1px; }
+.ukr-range-track { position: relative; flex: 1; height: 2px; background: #47697d; border-radius: 1px; touch-action: none; }
+.ukr-range-track::before { content: ''; position: absolute; left: -4px; right: -4px; top: -7px; bottom: -7px; }
 .ukr-range-fill { position: absolute; top: 0; left: 0; height: 2px; background: #dbe8f0; }
 .ukr-filter input[type="range"] {
   position: absolute;
@@ -142,9 +143,9 @@
 .ukr-filter input[type="range"]::-webkit-slider-thumb {
   -webkit-appearance: none;
   pointer-events: auto;
-  width: 9px;
-  height: 9px;
-  margin-top: 3px;
+  width: 14px;
+  height: 14px;
+  margin-top: 1px;
   border-radius: 50%;
   background: #e8f1f7;
   border: 1px solid #2a4a5c;
