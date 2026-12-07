@@ -180,6 +180,7 @@
           if (kind === 'model') buildModel(panel);
           if (kind === 'measures') buildMeasures(panel);
           if (kind === 'live' && window.PBILive) window.PBILive.build(panel);
+          if (kind === 'tblive' && window.TBLive) window.TBLive.build(panel);
         }
         if (cap) cap.textContent = t.getAttribute('data-cap');
         applyZoom();

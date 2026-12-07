@@ -590,3 +590,10 @@ a.dlink:hover, .dlink:hover { color:#FFB454; border-bottom-color:#FFB454; }
 .lvtxt>div{line-height:1.34}
 
 .lvsnap-h{padding:7px 10px 3px;line-height:1.1;white-space:nowrap;overflow:hidden}
+
+.tblwrap{font-family:"Segoe UI",system-ui,sans-serif}
+.tblbar{display:flex;flex-wrap:wrap;gap:8px;padding:10px 2px 12px}
+.tbl-pill{background:#12294A;border:2px solid #1F4E8C;color:#C9D6E8;border-radius:8px;padding:9px 16px;font-size:14px;font-weight:600;cursor:pointer;font-family:inherit}
+.tbl-pill:hover{filter:brightness(1.25)}
+.tbl-pill.on{background:#E88B1A;border-color:#E88B1A;color:#0B172F}
+.tblhost{min-height:320px;background:#0B172F;border-radius:10px;overflow:hidden}
