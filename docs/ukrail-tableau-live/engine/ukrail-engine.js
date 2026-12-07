@@ -905,10 +905,15 @@
           var open = menu.classList.contains('open');
           Array.prototype.forEach.call(document.querySelectorAll('.ukr-filter-menu.open'), function (n) {
             n.classList.remove('open');
+            if (n.parentElement) n.parentElement.classList.remove('is-open');
           });
-          if (!open) menu.classList.add('open');
+          if (!open) { menu.classList.add('open'); el.classList.add('is-open'); }
+          else { el.classList.remove('is-open'); }
         });
-        document.addEventListener('click', function () { menu.classList.remove('open'); });
+        document.addEventListener('click', function () {
+          menu.classList.remove('open');
+          el.classList.remove('is-open');
+        });
         el.appendChild(btn);
         el.appendChild(menu);
       }

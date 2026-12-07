@@ -207,3 +207,8 @@
 }
 .ukr-story-dot.on { background: #1170aa; }
 .ukr-story-stage { width: 100%; }
+
+/* the dropdown must escape the filter zone box and sit above the sheets */
+.ukr-filter { overflow: visible; }
+.ukr-filter.is-open { z-index: 99999 !important; overflow: visible; }
+.ukr-filter-menu.open { z-index: 100000; }
