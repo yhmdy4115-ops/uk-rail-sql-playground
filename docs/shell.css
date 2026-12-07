@@ -502,3 +502,52 @@ a.dlink:hover, .dlink:hover { color:#FFB454; border-bottom-color:#FFB454; }
 .meas-tag{font-size:11px;padding:1px 7px;border-radius:999px;background:rgba(232,139,26,.14);color:#F3D9B4}
 .meas pre.code{margin:0;max-height:280px;overflow:auto}
 @media (max-width:560px){ .dview-panel{padding:10px} .modelmap{min-width:640px} }
+
+/* ---- live rebuild of the Power BI pages (this site's own version) ---- */
+.dview-panel[data-panel="live"]{width:100%;max-height:72vh;overflow:auto}
+.lvwrap{padding:14px 14px 18px;color:#C6D5E8}
+.lvnote{font-size:12.5px;line-height:1.55;color:#9FB6D4;background:rgba(255,255,255,.035);border:1px solid rgba(255,255,255,.08);border-radius:10px;padding:9px 12px;margin-bottom:12px}
+.lvnote b{color:#F3E3CB}
+.lvnote.bad{color:#F2B8A0;border-color:rgba(242,120,90,.4)}
+.lv-tabs{display:flex;gap:4px;overflow-x:auto;margin-bottom:10px;scrollbar-width:thin}
+.lv-tabs button{font:inherit;font-size:12.5px;padding:6px 11px;border-radius:8px;border:1px solid rgba(255,255,255,.12);background:rgba(255,255,255,.03);color:#9FB6D4;cursor:pointer;white-space:nowrap}
+.lv-tabs button:hover{color:#EAF1FA;border-color:rgba(232,139,26,.45)}
+.lv-tabs button.on{background:rgba(232,139,26,.17);border-color:rgba(232,139,26,.5);color:#F6E2C6}
+.lv-filters{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px;min-height:24px;align-items:center}
+.lvchip{font-size:12px;color:#EAF1FA;background:rgba(232,139,26,.14);border:1px solid rgba(232,139,26,.4);border-radius:999px;padding:3px 6px 3px 10px;display:inline-flex;align-items:center;gap:6px}
+.lvchip.quiet{background:transparent;border-color:rgba(255,255,255,.1);color:#8FA6C4;padding:3px 10px}
+.lvchip b{color:#F6E2C6;font-weight:600}
+.lvchip button{font:inherit;font-size:14px;line-height:1;background:transparent;border:0;color:#F6E2C6;cursor:pointer;padding:0 2px}
+.lvrow{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:10px}
+.lvrow2{display:grid;grid-template-columns:1fr;gap:10px;margin-bottom:10px}
+.lvrow3{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:10px;margin-bottom:10px}
+.lvcard{background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.09);border-radius:12px;padding:10px 12px}
+.lvk{font-size:11.5px;letter-spacing:.02em;color:#9FB6D4;text-transform:none}
+.lvv{font-size:22px;font-weight:700;color:#F3E3CB;font-variant-numeric:tabular-nums;margin-top:2px}
+.lvs{font-size:10.5px;color:#7C8FA8;margin-top:2px}
+.lvbox{background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.08);border-radius:12px;padding:10px 12px 6px;min-width:0}
+.lvb-h{font-size:12.5px;color:#EAF1FA;font-weight:600;display:flex;flex-wrap:wrap;gap:6px;align-items:baseline;margin-bottom:6px}
+.lvb-s{font-weight:400;font-size:10.5px;color:#7C8FA8}
+.lvplot{height:240px;min-width:0}
+.lvrow2 .lvplot{height:270px}
+.lvt{width:100%;border-collapse:collapse;font-size:13px}
+.lvt td{padding:7px 2px;border-bottom:1px solid rgba(255,255,255,.07);color:#C6D5E8}
+.lvt td:last-child{text-align:right;font-variant-numeric:tabular-nums;color:#F3E3CB;font-weight:600}
+.lvt tr:last-child td{border-bottom:0}
+.lvsl{display:flex;flex-wrap:wrap;gap:5px;align-items:center;margin-bottom:10px}
+.lvsl-h{font-size:11.5px;color:#8FA6C4;margin-right:2px}
+.lvsl-b{font:inherit;font-size:11.5px;padding:4px 9px;border-radius:999px;border:1px solid rgba(255,255,255,.12);background:rgba(255,255,255,.03);color:#9FB6D4;cursor:pointer}
+.lvsl-b:hover{color:#EAF1FA;border-color:rgba(232,139,26,.45)}
+.lvsl-b.on{background:rgba(232,139,26,.2);border-color:rgba(232,139,26,.55);color:#F6E2C6}
+.lvsl-x{font:inherit;font-size:11px;padding:4px 8px;border-radius:999px;border:1px dashed rgba(255,255,255,.2);background:transparent;color:#8FA6C4;cursor:pointer}
+.lvfoot{font-size:11.5px;color:#7C8FA8;line-height:1.6;margin-top:12px;border-top:1px solid rgba(255,255,255,.07);padding-top:9px}
+@media (max-width:640px){
+  .lvwrap{padding:11px 10px 14px}
+  .lvv{font-size:19px}
+  .lvplot{height:210px}
+  .lvrow{grid-template-columns:1fr 1fr}
+}
+.dview-stage:has(.dview-panel[data-panel="live"]:not([hidden])){max-height:86vh}
+.dview-panel[data-panel="live"]{max-height:86vh}
+.lv-filters{position:sticky;top:0;z-index:6;background:#08111F;padding:6px 0 4px;margin-top:-6px}
+.lv-tabs{position:sticky;top:0;z-index:5;background:#08111F;padding-top:4px}

@@ -552,9 +552,11 @@ def dash_viewer(app_name, file_name, pages, tabs_at="bottom", lead_en="", lead_a
         f'data-img="assets/dash/{img}" data-name="{name}" '
         f'data-cap="{app_name} \u00b7 {name} \u00b7 {fig}">{name}</button>'
         for k, (img, name, fig) in enumerate(pages))
+    caps = {"live": "this site's own live version of the same data",
+            "model": "read from the file", "measures": "read from the file"}
     tabs += ''.join(
         f'<button class="dview-tab" type="button" data-kind="{kind}" data-name="{label}" '
-        f'data-cap="{app_name} \u00b7 {label} \u00b7 read from the file">{label}</button>'
+        f'data-cap="{app_name} \u00b7 {label} \u00b7 {caps.get(kind, "read from the file")}">{label}</button>'
         for label, kind in extra)
     strip = f'<div class="dview-tabs">{tabs}</div>'
     head = (
@@ -628,7 +630,7 @@ def page_tools():
             tabs_at="bottom",
             lead_en="The report pages, as they are in the file",
             lead_ar="\u0635\u0641\u062d\u0627\u062a \u0627\u0644\u062a\u0642\u0631\u064a\u0631 \u0632\u064a \u0645\u0627 \u0647\u064a \u0641\u064a \u0627\u0644\u0645\u0644\u0641.",
-            extra=[("Model", "model"), ("Measures", "measures")])
+            extra=[("Live", "live"), ("Model", "model"), ("Measures", "measures")])
     else:
         leave_box("Tableau", "the project Tableau file", "Hassan and Ahmed",
                   "حسن وأحمد بيفتحوا ملف Tableau بتاع المشروع ويشرحوا منه، وبعدين يرجعوا هنا ويدوسوا Next.",

@@ -179,6 +179,7 @@
         if (panel) {
           if (kind === 'model') buildModel(panel);
           if (kind === 'measures') buildMeasures(panel);
+          if (kind === 'live' && window.PBILive) window.PBILive.build(panel);
         }
         if (cap) cap.textContent = t.getAttribute('data-cap');
         applyZoom();
