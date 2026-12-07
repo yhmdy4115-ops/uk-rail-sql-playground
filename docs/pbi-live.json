@@ -865,7 +865,7 @@
       ]
      },
      "colors": {
-      "v:{'Literal': {'Value': \"'Wed'\"}}": "#197278",
+      "v:{'Literal': {'Value': \"'Wed'\"}}": "#F2B134",
       "v:{'Literal': {'Value': \"'Tue'\"}}": "#D9B300"
      },
      "fillDefault": "#40BBED",
@@ -2034,7 +2034,8 @@
      "stacked": false,
      "inner": 51.0,
      "startAngle": null,
-     "donutSize": null
+     "donutSize": null,
+     "numFmt": "ratio2"
     },
     {
      "t": "columnChart",

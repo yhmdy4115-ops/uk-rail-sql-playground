@@ -317,6 +317,12 @@
   function drawVisual(v, p) {
     var d = box(v);
     var t = v.t;
+    // the departure-hour column chart carries a measure-built title on his page
+    if (t === 'clusteredColumnChart' && !v.title && (v.roles.Category || [])[0] &&
+        v.roles.Category[0].f === 'Departure Hour') {
+      v.title = { measure: 'Title Hours' };
+      v.sub = 'Total Rides by Departure Hour';
+    }
     if (t === 'image') {
       if (v.res) {
         var img = document.createElement('img');
@@ -471,7 +477,12 @@
     });
     var onlyVals = !(v.roles.Rows || []).length && !(v.roles.Columns || []).length && (v.roles.Values || []).length > 1;
     if (onlyVals) {
-      d.innerHTML = '<div class="lvsnap">' + (v.roles.Values || []).map(function (f) {
+      var sh = '';
+      if (v.title) {
+        sh = '<div class="lvsnap-h" style="color:' + (v.titleColor || '#fff') + ';font-size:' +
+          Math.round(px(v.titleSize, 12) * 0.85) + 'px">' + esc(titleText(v)) + '</div>';
+      }
+      d.innerHTML = sh + '<div class="lvsnap">' + (v.roles.Values || []).map(function (f) {
         var m = M[f.f];
         var val = measureValue(f.f);
         return '<div class="lvsnap-c"><div class="lvsnap-l">' + esc(f.f) + '</div>' +
@@ -480,7 +491,7 @@
     } else {
       d.innerHTML = '<div class="lvtblwrap"><table class="lvtbl"><tbody>' + rowsHtml + '</tbody></table></div>';
     }
-    if (v.title) {
+    if (v.title && !onlyVals) {
       var h = document.createElement('div');
       h.className = 'lvtbl-h';
       h.style.color = v.titleColor || '#fff';
@@ -582,12 +593,12 @@
       var vals = data.map(function (r) { return r[ys[0]]; });
       var colors = data.map(function (r, i) { return catColor(v, r.k, i === 0 ? (v.fillDefault || '#40BBED') : ['#40BBED', '#1F6FBF', '#F2B134', '#34C77B', '#FF5A6A'][i % 5]); });
       traces.push({
-        type: 'pie', hole: 0.62, domain: { x: [0.20, 0.62], y: [0.05, 0.95] }, labels: data.map(function (r) { return r.k; }), values: vals,
+        type: 'pie', hole: 0.62, domain: { x: v.w < 520 ? [0.26, 0.66] : [0.20, 0.62], y: [0.05, 0.95] }, labels: data.map(function (r) { return r.k; }), values: vals,
         marker: { colors: colors, line: { color: '#12294A', width: 4 } },
         textinfo: 'text', textposition: 'outside', sort: false,
         text: data.map(function (r) { var vv = r[ys[0]] || 0; var tt = vals.reduce(function (a, b) { return a + (b || 0); }, 0);
           return shortNum(vv) + ' (' + (100 * vv / (tt || 1)).toFixed(2) + '%)'; }),
-        textfont: { size: cl(v.labelSize, 13, 15), color: v.labelColor || '#EAF1FA' },
+        textfont: { size: v.w < 520 ? 11 : cl(v.labelSize, 13, 15), color: v.labelColor || '#EAF1FA' },
         hovertemplate: '%{label}<br>' + esc(ys[0]) + ' %{value:,.0f}<extra></extra>'
       });
       layout.margin = { l: 4, r: 4, t: 4, b: 4 };
@@ -595,8 +606,9 @@
         title: { text: (cat.f || ''), font: { size: cl(v.legendSize, 13, 14), color: v.legendColor } } };
       layout.annotations = [];
       var tot = vals.reduce(function (a, b) { return a + (b || 0); }, 0);
+
       var mm2 = M[ys[0]];
-      layout.annotations.push({
+      if (layout.annotations) layout.annotations.push({
         text: '<b>' + (mm2 && mm2.kind === 'money' ? fmt('money', tot) : shortNum(tot)) + '</b><br><span style="font-size:10px;color:#A9C4E8">' + esc(ys[0]) + '</span>',
         showarrow: false, font: { size: 17, color: '#EAF1FA' }
       });
@@ -623,6 +635,7 @@
           y: horizontal ? data.map(function (r) { return String(r.k); }) : data.map(function (r) { return r[n]; }),
           marker: {
             color: data.map(function (r, j) {
+              if (v.numFmt === 'ratio2') return (Number(r[n]) || 0) >= 0.999 ? '#FF5A6A' : '#34C77B';
               return catColor(v, r.k, seriesColor(v, n, i, i === 0 ? (v.fillDefault || '#40BBED') : ['#40BBED', '#F2B134', '#FF5A6A', '#34C77B'][i % 4]));
             }),
             line: { width: 0 }
@@ -635,7 +648,7 @@
         traces.forEach(function (t) {
           if (t.type !== 'bar') return;
           var kk = (M[t.name] && M[t.name].kind) || 'n';
-          var opt = { stacked: !!v.stacked, many: data.length > 12 || kind === 'combo' };
+          var opt = { stacked: !!v.stacked, many: data.length > 12 || kind === 'combo', ratio: v.numFmt === 'ratio2' };
           t.text = t[horizontal ? 'x' : 'y'].map(function (val) { return labelFmt(val, kk, opt); });
           t.textposition = 'outside';
           t.textfont = { size: cl(v.labelSize, 12, 15), color: v.labelColor || '#FFFFFF', family: '"Segoe UI", system-ui, sans-serif' };
@@ -741,6 +754,7 @@
     var n = Number(val);
     if (!isFinite(n)) return '';
     opt = opt || {};
+    if (opt.ratio) return n.toFixed(2);
     if (kind === 'pct0' || kind === 'pct1' || kind === 'pct2') {
       return (n * 100).toFixed(opt.stacked ? 0 : 2) + '%';
     }
@@ -755,7 +769,7 @@
     if (catCol === 'day_name') return 'ORDER BY ((day_of_week + 6) % 7) ASC';
     if (by === 'month_no') return 'ORDER BY month_no ' + dir;
     if (by === 'day_of_week') return 'ORDER BY day_of_week ' + dir;
-    if (M[by]) return 'ORDER BY ' + M[by].sql + ' ' + dir;
+    if (M[by]) return 'ORDER BY ' + M[by].sql + ' ' + dir + ', 1 ASC';
     return 'ORDER BY 1 ' + dir;
   }
 
