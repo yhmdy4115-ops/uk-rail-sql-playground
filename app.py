@@ -609,7 +609,8 @@ def page_tools():
               "Figure 1, page 15 of the project documentation")],
             tabs_at="bottom",
             lead_en="The dashboard, as it is in the file",
-            lead_ar="\u0627\u0644\u062f\u0627\u0634\u0628\u0648\u0631\u062f \u0632\u064a \u0645\u0627 \u0647\u0648 \u0641\u064a \u0627\u0644\u0645\u0644\u0641.")
+            lead_ar="\u0627\u0644\u062f\u0627\u0634\u0628\u0648\u0631\u062f \u0632\u064a \u0645\u0627 \u0647\u0648 \u0641\u064a \u0627\u0644\u0645\u0644\u0641.",
+            extra=[("Live", "xllive")])
     elif pick == "Power BI":
         st.markdown(
             '<div class="leave"><div class="en"><b>Shown outside the site</b><br>'
@@ -643,7 +644,8 @@ def page_tools():
              ("tableau-routes-stations.jpg", "Routes & Stations Analysis", "Figure B6, page 35")],
             tabs_at="top",
             lead_en="The dashboards, as they are in the file",
-            lead_ar="\u0627\u0644\u062f\u0627\u0634\u0628\u0648\u0631\u062f\u0627\u062a \u0632\u064a \u0645\u0627 \u0647\u064a \u0641\u064a \u0627\u0644\u0645\u0644\u0641.")
+            lead_ar="\u0627\u0644\u062f\u0627\u0634\u0628\u0648\u0631\u062f\u0627\u062a \u0632\u064a \u0645\u0627 \u0647\u064a \u0641\u064a \u0627\u0644\u0645\u0644\u0641.",
+            extra=[("Live", "tblive")])
     st.markdown("")
     nav_buttons("tools")
 

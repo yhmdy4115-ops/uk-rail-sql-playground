@@ -181,6 +181,7 @@
           if (kind === 'measures') buildMeasures(panel);
           if (kind === 'live' && window.PBILive) window.PBILive.build(panel);
           if (kind === 'tblive' && window.TBLive) window.TBLive.build(panel);
+          if (kind === 'xllive' && window.XLLive) window.XLLive.build(panel);
         }
         if (cap) cap.textContent = t.getAttribute('data-cap');
         applyZoom();
