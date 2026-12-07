@@ -2427,6 +2427,888 @@
      "scaling": "Normal"
     }
    ]
+  },
+  {
+   "name": "Forecast",
+   "w": 1920,
+   "h": 1080,
+   "fit": "FitToPage",
+   "visuals": [
+    {
+     "t": "image",
+     "x": 10.29,
+     "y": 0,
+     "w": 1910.13,
+     "h": 1080.62,
+     "z": 0,
+     "id": "d5be295e12a41598100a",
+     "res": "assets/pbi/Key_Insights_Background_Values6051893208090977.png",
+     "scaling": "Normal"
+    },
+    {
+     "t": "textbox",
+     "x": 1319.39,
+     "y": 168.78,
+     "w": 539.28,
+     "h": 32.93,
+     "z": 1000,
+     "id": "deaa76154822bd8d62c4",
+     "paras": [
+      [
+       {
+        "v": "UK National Rail | 1 Jan 2024 – 30 Apr 2024",
+        "size": 26.7,
+        "color": "#40bbed",
+        "bold": false
+       }
+      ]
+     ]
+    },
+    {
+     "t": "textbox",
+     "x": 100.86,
+     "y": 339.62,
+     "w": 506.35,
+     "h": 82.33,
+     "z": 2000,
+     "id": "fe309d8917739a2316e6",
+     "paras": [
+      [
+       {
+        "v": "Revenue averages",
+        "size": 26.7,
+        "color": "#ffffff",
+        "bold": false
+       },
+       {
+        "v": " £6,132 a",
+        "size": 26.7,
+        "color": "#70bbff",
+        "bold": false
+       },
+       {
+        "v": " day; January is the strongest month ",
+        "size": 26.7,
+        "color": "#ffffff",
+        "bold": false
+       },
+       {
+        "v": "(£200K) ",
+        "size": 26.7,
+        "color": "#40bbed",
+        "bold": false
+       },
+       {
+        "v": "and February the weakest (",
+        "size": 26.7,
+        "color": "#ffffff",
+        "bold": false
+       },
+       {
+        "v": "£159K)",
+        "size": 26.7,
+        "color": "#40bbed",
+        "bold": false
+       }
+      ]
+     ]
+    },
+    {
+     "t": "textbox",
+     "x": 100.86,
+     "y": 438.42,
+     "w": 506.35,
+     "h": 59.69,
+     "z": 3000,
+     "id": "3ebe5ce604368d28a358",
+     "paras": [
+      [
+       {
+        "v": "Kings Cross → York",
+        "size": 24.0,
+        "color": "#ffffff",
+        "bold": false
+       },
+       {
+        "v": " alone brings ",
+        "size": 24.0,
+        "color": "#ffffff",
+        "bold": false
+       },
+       {
+        "v": "24.7%",
+        "size": 24.0,
+        "color": "#70bbff",
+        "bold": false
+       },
+       {
+        "v": " of revenue, and the top 2 routes bring",
+        "size": 24.0,
+        "color": "#ffffff",
+        "bold": false
+       },
+       {
+        "v": " ",
+        "size": 24.0,
+        "color": "#70bbff",
+        "bold": false
+       },
+       {
+        "v": "40%",
+        "size": 24.0,
+        "color": "#70bbff",
+        "bold": false
+       }
+      ]
+     ]
+    },
+    {
+     "t": "textbox",
+     "x": 97.96,
+     "y": 518.37,
+     "w": 506.35,
+     "h": 72.04,
+     "z": 4000,
+     "id": "20ff965ec4410630489e",
+     "paras": [
+      [
+       {
+        "v": "First Class",
+        "size": 24.0,
+        "color": "#ffffff",
+        "bold": false
+       },
+       {
+        "v": " is",
+        "size": 24.0,
+        "color": "#ffffff",
+        "bold": false
+       },
+       {
+        "v": " ",
+        "size": 24.0,
+        "color": "#70bbff",
+        "bold": false
+       },
+       {
+        "v": "9.7%",
+        "size": 24.0,
+        "color": "#70bbff",
+        "bold": false
+       },
+       {
+        "v": " ",
+        "size": 24.0,
+        "color": "#70bbff",
+        "bold": false
+       },
+       {
+        "v": "of tickets but",
+        "size": 24.0,
+        "color": "#ffffff",
+        "bold": false
+       },
+       {
+        "v": " ",
+        "size": 24.0,
+        "color": "#70bbff",
+        "bold": false
+       },
+       {
+        "v": "20.1%",
+        "size": 24.0,
+        "color": "#70bbff",
+        "bold": false
+       },
+       {
+        "v": " of revenue;",
+        "size": 24.0,
+        "color": "#ffffff",
+        "bold": false
+       },
+       {
+        "v": " Wednesday & Tuesday",
+        "size": 21.3,
+        "color": "#ffffff",
+        "bold": false
+       },
+       {
+        "v": " is the best day ",
+        "size": 24.0,
+        "color": "#ffffff",
+        "bold": false
+       },
+       {
+        "v": "(",
+        "size": 24.0,
+        "color": "#70bbff",
+        "bold": false
+       },
+       {
+        "v": "£6,694",
+        "size": 24.0,
+        "color": "#70bbff",
+        "bold": false
+       },
+       {
+        "v": ")",
+        "size": 24.0,
+        "color": "#70bbff",
+        "bold": false
+       }
+      ]
+     ]
+    },
+    {
+     "t": "textbox",
+     "x": 156.43,
+     "y": 240.82,
+     "w": 298.46,
+     "h": 51.46,
+     "z": 5000,
+     "id": "3b4fd77c7db40c4022e6",
+     "paras": [
+      [
+       {
+        "v": "REVENUE & ROUTES",
+        "size": 26.7,
+        "color": "#ffffff",
+        "bold": true
+       }
+      ]
+     ]
+    },
+    {
+     "t": "textbox",
+     "x": 177.02,
+     "y": 656.61,
+     "w": 300.52,
+     "h": 82.33,
+     "z": 6000,
+     "id": "6a6963c2d53bad2c365d",
+     "paras": [
+      [
+       {
+        "v": "TICKETS & CUSTOMERS",
+        "size": 26.7,
+        "color": "#ffffff",
+        "bold": true
+       }
+      ]
+     ]
+    },
+    {
+     "t": "textbox",
+     "x": 127.62,
+     "y": 753.35,
+     "w": 479.59,
+     "h": 63.81,
+     "z": 7000,
+     "id": "c7496d6c28830c4133de",
+     "paras": [
+      [
+       {
+        "v": "Advance",
+        "size": 26.7,
+        "color": "#ffffff",
+        "bold": false
+       },
+       {
+        "v": " is ",
+        "size": 26.7,
+        "color": "#ffffff",
+        "bold": false
+       },
+       {
+        "v": "55.5%",
+        "size": 26.7,
+        "color": "#70bbff",
+        "bold": false
+       },
+       {
+        "v": " of tickets but ",
+        "size": 26.7,
+        "color": "#ffffff",
+        "bold": false
+       },
+       {
+        "v": "41.7%",
+        "size": 26.7,
+        "color": "#70bbff",
+        "bold": false
+       },
+       {
+        "v": " of revenue, while ",
+        "size": 26.7,
+        "color": "#ffffff",
+        "bold": false
+       },
+       {
+        "v": "Anytime",
+        "size": 26.7,
+        "color": "#ffffff",
+        "bold": false
+       },
+       {
+        "v": " pays the most (",
+        "size": 26.7,
+        "color": "#ffffff",
+        "bold": false
+       },
+       {
+        "v": "£39.20",
+        "size": 26.7,
+        "color": "#ffffff",
+        "bold": false
+       },
+       {
+        "v": ")",
+        "size": 26.7,
+        "color": "#ffffff",
+        "bold": false
+       }
+      ]
+     ]
+    },
+    {
+     "t": "textbox",
+     "x": 127.62,
+     "y": 837.74,
+     "w": 479.59,
+     "h": 63.81,
+     "z": 8000,
+     "id": "73acedf78c5080e25d22",
+     "paras": [
+      [
+       {
+        "v": "Station",
+        "size": 26.7,
+        "color": "#ffffff",
+        "bold": false
+       },
+       {
+        "v": " tickets cost ",
+        "size": 26.7,
+        "color": "#ffffff",
+        "bold": false
+       },
+       {
+        "v": "£27.35",
+        "size": 26.7,
+        "color": "#70bbff",
+        "bold": false
+       },
+       {
+        "v": " vs",
+        "size": 26.7,
+        "color": "#ffffff",
+        "bold": false
+       },
+       {
+        "v": " ",
+        "size": 26.7,
+        "color": "#70bbff",
+        "bold": false
+       },
+       {
+        "v": "£20.67",
+        "size": 26.7,
+        "color": "#70bbff",
+        "bold": false
+       },
+       {
+        "v": " online; ",
+        "size": 26.7,
+        "color": "#ffffff",
+        "bold": false
+       },
+       {
+        "v": "Railcard",
+        "size": 26.7,
+        "color": "#ffffff",
+        "bold": false
+       },
+       {
+        "v": " holders pay ",
+        "size": 26.7,
+        "color": "#ffffff",
+        "bold": false
+       },
+       {
+        "v": "£15.67",
+        "size": 26.7,
+        "color": "#70bbff",
+        "bold": false
+       },
+       {
+        "v": " vs ",
+        "size": 26.7,
+        "color": "#70bbff",
+        "bold": false
+       },
+       {
+        "v": "£27.43",
+        "size": 26.7,
+        "color": "#70bbff",
+        "bold": false
+       }
+      ]
+     ]
+    },
+    {
+     "t": "textbox",
+     "x": 123.5,
+     "y": 922.13,
+     "w": 483.71,
+     "h": 96.74,
+     "z": 9000,
+     "id": "6dda3c060770067c9250",
+     "paras": [
+      [
+       {
+        "v": "87.9%",
+        "size": 26.7,
+        "color": "#70bbff",
+        "bold": false
+       },
+       {
+        "v": " of tickets are bought on the day or the day before; rush hours are",
+        "size": 26.7,
+        "color": "#ffffff",
+        "bold": false
+       },
+       {
+        "v": " ",
+        "size": 26.7,
+        "color": "#70bbff",
+        "bold": false
+       },
+       {
+        "v": "06–08",
+        "size": 26.7,
+        "color": "#70bbff",
+        "bold": false
+       },
+       {
+        "v": " and ",
+        "size": 26.7,
+        "color": "#70bbff",
+        "bold": false
+       },
+       {
+        "v": "16–18",
+        "size": 26.7,
+        "color": "#70bbff",
+        "bold": false
+       }
+      ]
+     ]
+    },
+    {
+     "t": "textbox",
+     "x": 1115.61,
+     "y": 240.82,
+     "w": 370.5,
+     "h": 65.87,
+     "z": 10000,
+     "id": "34c0b20445b26d945536",
+     "paras": [
+      [
+       {
+        "v": "PERFORMANCE & DELAYS",
+        "size": 26.7,
+        "color": "#ffffff",
+        "bold": true
+       }
+      ]
+     ]
+    },
+    {
+     "t": "textbox",
+     "x": 1045.63,
+     "y": 339.62,
+     "w": 508.41,
+     "h": 82.33,
+     "z": 11000,
+     "id": "dba018177b004d42bce0",
+     "paras": [
+      [
+       {
+        "v": "7.2% of journeys are delayed and",
+        "size": 26.7,
+        "color": "#ffffff",
+        "bold": false
+       },
+       {
+        "v": " 5.9%",
+        "size": 26.7,
+        "color": "#118dff",
+        "bold": false
+       },
+       {
+        "v": " cancelled, steady at ",
+        "size": 26.7,
+        "color": "#ffffff",
+        "bold": false
+       },
+       {
+        "v": "86–87%",
+        "size": 26.7,
+        "color": "#70bbff",
+        "bold": false
+       },
+       {
+        "v": " on time every month",
+        "size": 26.7,
+        "color": "#ffffff",
+        "bold": false
+       }
+      ],
+      [
+       {
+        "v": "",
+        "size": 16.0,
+        "color": "#FFFFFF",
+        "bold": false
+       }
+      ]
+     ]
+    },
+    {
+     "t": "textbox",
+     "x": 1045.63,
+     "y": 421.96,
+     "w": 485.76,
+     "h": 117.32,
+     "z": 12000,
+     "id": "710dd1046094b0953b1a",
+     "paras": [
+      [
+       {
+        "v": "Weather",
+        "size": 26.7,
+        "color": "#ffffff",
+        "bold": false
+       },
+       {
+        "v": " causes the most delays",
+        "size": 26.7,
+        "color": "#ffffff",
+        "bold": false
+       },
+       {
+        "v": " (927);",
+        "size": 26.7,
+        "color": "#70bbff",
+        "bold": false
+       },
+       {
+        "v": " ",
+        "size": 26.7,
+        "color": "#ffffff",
+        "bold": false
+       },
+       {
+        "v": "Signal Failure",
+        "size": 26.7,
+        "color": "#ffffff",
+        "bold": false
+       },
+       {
+        "v": " the most cancellations (",
+        "size": 26.7,
+        "color": "#ffffff",
+        "bold": false
+       },
+       {
+        "v": "519)",
+        "size": 26.7,
+        "color": "#70bbff",
+        "bold": false
+       }
+      ]
+     ]
+    },
+    {
+     "t": "textbox",
+     "x": 1033.28,
+     "y": 539.28,
+     "w": 508.41,
+     "h": 72.04,
+     "z": 13000,
+     "id": "3cf52619654d3161c617",
+     "paras": [
+      [
+       {
+        "v": "Two routes into ",
+        "size": 21.3,
+        "color": "#ffffff",
+        "bold": false
+       },
+       {
+        "v": "London Euston",
+        "size": 21.3,
+        "color": "#ffffff",
+        "bold": false
+       },
+       {
+        "v": " cause",
+        "size": 21.3,
+        "color": "#ffffff",
+        "bold": false
+       },
+       {
+        "v": " 44.5%",
+        "size": 21.3,
+        "color": "#70bbff",
+        "bold": false
+       },
+       {
+        "v": " of all delays; the median delay is",
+        "size": 21.3,
+        "color": "#ffffff",
+        "bold": false
+       },
+       {
+        "v": " 37 min",
+        "size": 21.3,
+        "color": "#70bbff",
+        "bold": false
+       }
+      ]
+     ]
+    },
+    {
+     "t": "textbox",
+     "x": 1115.61,
+     "y": 656.61,
+     "w": 456.95,
+     "h": 67.92,
+     "z": 14000,
+     "id": "5090ebb8c45346beac3e",
+     "paras": [
+      [
+       {
+        "v": "REFUNDS & FINANCIAL IMPACT",
+        "size": 26.7,
+        "color": "#ffffff",
+        "bold": true
+       }
+      ]
+     ]
+    },
+    {
+     "t": "textbox",
+     "x": 1045.63,
+     "y": 753.35,
+     "w": 496.06,
+     "h": 63.81,
+     "z": 15000,
+     "id": "18940c5030d06117c132",
+     "paras": [
+      [
+       {
+        "v": "30.4%",
+        "size": 24.0,
+        "color": "#70bbff",
+        "bold": false
+       },
+       {
+        "v": " of cancelled and ",
+        "size": 24.0,
+        "color": "#ffffff",
+        "bold": false
+       },
+       {
+        "v": "23.8%",
+        "size": 24.0,
+        "color": "#70bbff",
+        "bold": false
+       },
+       {
+        "v": " of delayed trips ask for a refund ",
+        "size": 24.0,
+        "color": "#ffffff",
+        "bold": false
+       },
+       {
+        "v": "(1,118 requests in total)",
+        "size": 24.0,
+        "color": "#70bbff",
+        "bold": false
+       }
+      ]
+     ]
+    },
+    {
+     "t": "textbox",
+     "x": 1033.28,
+     "y": 837.74,
+     "w": 508.41,
+     "h": 69.98,
+     "z": 16000,
+     "id": "d30358624e2b54442571",
+     "paras": [
+      [
+       {
+        "v": "£45,456",
+        "size": 24.0,
+        "color": "#70bbff",
+        "bold": false
+       },
+       {
+        "v": " of revenue sits on cancelled trips, and ",
+        "size": 24.0,
+        "color": "#ffffff",
+        "bold": false
+       },
+       {
+        "v": "£38,702 (5.2% of revenue) was refunded",
+        "size": 24.0,
+        "color": "#70bbff",
+        "bold": false
+       }
+      ]
+     ]
+    },
+    {
+     "t": "textbox",
+     "x": 1029.16,
+     "y": 922.13,
+     "w": 516.64,
+     "h": 96.74,
+     "z": 17000,
+     "id": "d5247d4add38bda08e0b",
+     "paras": [
+      [
+       {
+        "v": "Priority:",
+        "size": 24.0,
+        "color": "#70bbff",
+        "bold": false
+       },
+       {
+        "v": " fix the two ",
+        "size": 24.0,
+        "color": "#ffffff",
+        "bold": false
+       },
+       {
+        "v": "Euston",
+        "size": 24.0,
+        "color": "#ffffff",
+        "bold": false
+       },
+       {
+        "v": " routes, which cause the most delays and include the ",
+        "size": 24.0,
+        "color": "#ffffff",
+        "bold": false
+       },
+       {
+        "v": "#2",
+        "size": 24.0,
+        "color": "#ffffff",
+        "bold": false
+       },
+       {
+        "v": " revenue route.",
+        "size": 24.0,
+        "color": "#ffffff",
+        "bold": false
+       }
+      ]
+     ]
+    },
+    {
+     "t": "actionButton",
+     "x": 45.28,
+     "y": 30.87,
+     "w": 247.0,
+     "h": 72.04,
+     "z": 18000,
+     "id": "5888f366eb4c34f1306d",
+     "label": "Overview",
+     "fill": "#12294A",
+     "line": "#1F4E8C",
+     "lw": 3.0,
+     "fs": 22.0,
+     "bold": true,
+     "tcolor": "#FFFFFF",
+     "shape": "rectangleRounded"
+    },
+    {
+     "t": "actionButton",
+     "x": 286.11,
+     "y": 32.93,
+     "w": 296.4,
+     "h": 72.04,
+     "z": 19000,
+     "id": "57f0845b3c51e8b61c60",
+     "label": "Revenue & Routes",
+     "fill": "#12294A",
+     "line": "#1F4E8C",
+     "lw": 3.0,
+     "fs": 21.0,
+     "bold": true,
+     "tcolor": "#FFFFFF",
+     "shape": "rectangleRounded"
+    },
+    {
+     "t": "actionButton",
+     "x": 578.39,
+     "y": 34.99,
+     "w": 316.98,
+     "h": 72.04,
+     "z": 20000,
+     "id": "6adfcd8491e594442c92",
+     "bd": "#E6E6E6",
+     "bw": 1.0,
+     "br": 8.0,
+     "label": "Tickets & Customers",
+     "fill": "#12294A",
+     "line": "#1F4E8C",
+     "lw": 3.0,
+     "fs": 21.0,
+     "bold": true,
+     "tcolor": "#FFFFFF",
+     "shape": "rectangleRounded"
+    },
+    {
+     "t": "actionButton",
+     "x": 889.2,
+     "y": 34.99,
+     "w": 347.86,
+     "h": 72.04,
+     "z": 21000,
+     "id": "7fb69372f60f0a6e040e",
+     "label": "Performance & Refunds",
+     "fill": "#12294A",
+     "line": "#1F4E8C",
+     "lw": 3.0,
+     "fs": 20.0,
+     "bold": true,
+     "tcolor": "#FFFFFF",
+     "shape": "rectangleRounded"
+    },
+    {
+     "t": "actionButton",
+     "x": 1232.94,
+     "y": 34.99,
+     "w": 253.17,
+     "h": 69.98,
+     "z": 22000,
+     "id": "ca2a39df30f0b79838e9",
+     "label": "Forecast",
+     "fill": "#197278",
+     "line": "#1F4E8C",
+     "lw": 3.0,
+     "fs": 20.0,
+     "bold": true,
+     "tcolor": "#FFFFFF",
+     "shape": "rectangleRounded"
+    }
+   ]
   }
  ],
  "theme": {
