@@ -206,7 +206,8 @@
      },
      "topN": {
       "n": 3,
-      "by": "Route Short"
+      "by": "Route Short",
+      "field": "Route Short"
      },
      "colors": {},
      "fillDefault": null,
@@ -264,7 +265,8 @@
      },
      "topN": {
       "n": 3,
-      "by": "Route Short"
+      "by": "Route Short",
+      "field": "Route Short"
      },
      "colors": {
       "roles:Category": null
@@ -676,7 +678,8 @@
      },
      "topN": {
       "n": 10,
-      "by": "Total Revenue"
+      "by": "Total Revenue",
+      "field": "Journey Route"
      },
      "colors": {},
      "fillDefault": "#40BBED",
@@ -1924,6 +1927,15 @@
       "by": "Delayed Rides",
       "dir": "Descending"
      },
+     "catFilter": [
+      {
+       "field": "Reason for Delay",
+       "values": [
+        "None"
+       ],
+       "exclude": true
+      }
+     ],
      "colors": {
       "m:_Measures.Delayed Rides": "#F2B134",
       "m:_Measures.Cancelled Rides": "#FF5A6A"
@@ -2002,7 +2014,8 @@
      },
      "topN": {
       "n": 6,
-      "by": "Disrupted %"
+      "by": "Disrupted %",
+      "field": "Route Short"
      },
      "colors": {
       "m:_Measures.Delayed Rides": "#F2B134",
@@ -2157,6 +2170,15 @@
       "by": "Delay Bucket Rides",
       "dir": "Descending"
      },
+     "catFilter": [
+      {
+       "field": "Delay Bucket",
+       "values": [
+        null
+       ],
+       "exclude": true
+      }
+     ],
      "colors": {},
      "fillDefault": "#F2B134",
      "labels": true,
@@ -2230,6 +2252,16 @@
       "by": "Refund Rate",
       "dir": "Descending"
      },
+     "catFilter": [
+      {
+       "field": "Journey Status",
+       "values": [
+        "Cancelled",
+        "Delayed"
+       ],
+       "exclude": false
+      }
+     ],
      "colors": {
       "m:_Measures.Delayed Rides": "#F2B134",
       "m:_Measures.Cancelled Rides": "#FF5A6A",

@@ -469,10 +469,11 @@
 
   function drawTable(d, v) {
     chrome(d, v);
+    var vf = visualFilterSQL(v);
     var rowsHtml = '';
     (v.roles.Values || []).forEach(function (f) {
       var m = M[f.f];
-      var val = measureValue(f.f);
+      var val = measureValue(f.f, vf);
       rowsHtml += '<tr><td>' + esc(f.f) + '</td><td>' + (m ? fmt(m.kind, val) : '\u2014') + '</td></tr>';
     });
     var onlyVals = !(v.roles.Rows || []).length && !(v.roles.Columns || []).length && (v.roles.Values || []).length > 1;
@@ -484,7 +485,7 @@
       }
       d.innerHTML = sh + '<div class="lvsnap">' + (v.roles.Values || []).map(function (f) {
         var m = M[f.f];
-        var val = measureValue(f.f);
+        var val = measureValue(f.f, vf);
         return '<div class="lvsnap-c"><div class="lvsnap-l">' + esc(f.f) + '</div>' +
           '<div class="lvsnap-v">' + (m ? fmt(m.kind, val) : '\u2014') + '</div></div>';
       }).join('') + '</div>';
@@ -513,11 +514,12 @@
     return best;
   }
 
-  function measureValue(name) {
+  function measureValue(name, extraSql) {
     var m = M[name];
     if (!m) return null;
     var w = where();
-    var sql = 'SELECT ' + m.sql + ' v FROM v WHERE ' + w.sql + (m.extra ? ' AND ' + m.extra : '');
+    var sql = 'SELECT ' + m.sql + ' v FROM v WHERE ' + w.sql + (m.extra ? ' AND ' + m.extra : '') +
+      (extraSql ? ' AND ' + extraSql : '');
     var r = rows(sql, w.args);
     return r.length ? r[0].v : null;
   }
@@ -551,6 +553,31 @@
     return fallback;
   }
 
+  /* per-visual filters read from the .pbix (filterConfig): a TopN on a column
+     (top N members by row count) and categorical include/exclude lists */
+  function visualFilterSQL(v) {
+    var parts = [];
+    if (v.topN && v.topN.field && !M[v.topN.by]) {
+      var tcol = COL['Fact_Rides.' + v.topN.field] || COL[v.topN.field];
+      if (tcol) parts.push(tcol + ' IN (SELECT ' + tcol + ' FROM v GROUP BY ' + tcol +
+        ' ORDER BY COUNT(*) DESC LIMIT ' + (v.topN.n || 10) + ')');
+    }
+    (v.catFilter || []).forEach(function (f) {
+      var col = COL['Fact_Rides.' + f.field] || COL[f.field];
+      if (!col) return;
+      var vals = f.values || [];
+      if (f.exclude) {
+        vals.forEach(function (val) {
+          if (val === null || val === undefined) parts.push(col + ' IS NOT NULL');
+          else parts.push(col + " <> '" + String(val).replace(/'/g, "''") + "'");
+        });
+      } else if (vals.length) {
+        parts.push(col + ' IN (' + vals.map(function (x) { return "'" + String(x).replace(/'/g, "''") + "'"; }).join(',') + ')');
+      }
+    });
+    return parts.join(' AND ');
+  }
+
   function drawChart(plot, v) {
     var kind0 = ({ donutChart: 'pie', clusteredColumnChart: 'bar', columnChart: 'bar', clusteredBarChart: 'bar', barChart: 'bar', lineChart: 'line', lineClusteredColumnComboChart: 'combo' })[v.t] || 'bar';
     var cat = (v.roles.Category || [])[0];
@@ -561,6 +588,8 @@
     if (v.t === 'lineChart' && ys.indexOf('Revenue 7D Avg') >= 0) { drawRevenueLine(plot, v, catCol, w); return; }
     var order = sortSQL(v, ys[0] || 'Total Rides', catCol);
     var extra = (ys[0] && M[ys[0]] && M[ys[0]].extra) ? ' AND ' + M[ys[0]].extra : '';
+    var vf = visualFilterSQL(v);
+    if (vf) extra += ' AND ' + vf;
     var sel = 'SELECT ' + catCol + ' k, ' + ys.concat(y2s).map(function (n) { return M[n].sql + ' AS "' + n + '"'; }).join(', ') +
       ' FROM v WHERE ' + w.sql + extra + ' GROUP BY 1 ' + order;
     var useTop = v.topN && (ys.indexOf(v.topN.by) >= 0 || y2s.indexOf(v.topN.by) >= 0);
