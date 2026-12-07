@@ -481,6 +481,7 @@ a.dlink:hover, .dlink:hover { color:#FFB454; border-bottom-color:#FFB454; }
 .dview:fullscreen .dview-stage{flex:1;max-height:none;align-items:center;overflow:auto}
 .dview:fullscreen .dview-img{max-height:100%;width:auto}
 @media (max-width:560px){
+  .dview{margin-bottom:72px}
   .dview-bar{flex-wrap:wrap;gap:6px}
   .dview-file{display:none}
   .dview-stage{max-height:58vh}
