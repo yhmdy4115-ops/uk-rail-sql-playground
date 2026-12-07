@@ -31,7 +31,7 @@
 
   function boot() {
     if (booting) return booting;
-    stat('loading the document (2.1 MB, once)…');
+    stat('loading the document, once…');
     booting = loadScript(PDFJS + '?v=' + vq('pdfjs')).then(function () {
       var lib = window.pdfjsLib;
       if (!lib) throw new Error('PDF.js did not start');
