@@ -163,8 +163,9 @@ def explain_box(e):
 def pipeline_tab():
     st.markdown(
         '<div class="en">The same pipeline that was built in SQL Server, in order: '
-        "staging, cleaning, star schema, analytics. T-SQL, shown as it is.</div>"
-        '<div class="ar sub">نفس الـ pipeline اللي اتبنى في SQL Server، بالترتيب. الكود للعرض فقط (T-SQL).</div>'
+        "staging, cleaning, star schema, analytics. The T-SQL as it was written, and every statement "
+        "runs on this page, on a throwaway copy of the warehouse.</div>"
+        '<div class="ar sub">نفس الـ pipeline اللي اتبنى في SQL Server، بالترتيب. الـ T-SQL زي ما اتكتب، وكل جملة بتشتغل هنا على نسخة مؤقتة.</div>'
         f'<div class="en small-note">The four T-SQL scripts in the team repository: '
         f'<a class="dlink" href="{SQL_DIR_URL}" target="_blank" rel="noopener">SQL_Pipeline &#8599;</a></div>',
         unsafe_allow_html=True,
@@ -840,7 +841,8 @@ BOOK_HTML = (
     '<button class="pill" id="bkprev" type="button" title="Previous page \u00b7 \u0627\u0644\u0635\u0641\u062d\u0629 \u0627\u0644\u0644\u064a \u0641\u0627\u062a\u062a">\u25c0 Prev</button>'
     '<span class="bkcount"><span id="bkpage">\u2013</span> / <span id="bkpages">\u2013</span></span>'
     '<button class="pill" id="bknext" type="button" title="Next page \u00b7 \u0627\u0644\u0635\u0641\u062d\u0629 \u0627\u0644\u0644\u064a \u062c\u0627\u064a\u0629">Next \u25b6</button>'
-    '<button class="pill on" id="bkfit" type="button" title="Fit width or fit the whole page">Fit width</button>'
+    '<button class="pill on" id="bkfitw" type="button" title="Fit width \u00b7 \u0639\u0631\u0636 \u0628\u0639\u0631\u0636 \u0627\u0644\u0635\u0641\u062d\u0629">Fit width</button>'
+    '<button class="pill" id="bkfitp" type="button" title="Fit the whole page">Fit page</button>'
     '<span class="bkstat" id="bkstat">the document loads when you open this page</span>'
     '</div>'
     '<div class="bookframe" id="bookframe"><canvas id="bkcanvas"></canvas></div>'

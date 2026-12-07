@@ -95,17 +95,20 @@
   }
   window.__primePdf = prime;
 
+  function setMode(m) {
+    mode = m;
+    var w = document.getElementById('bkfitw'), p = document.getElementById('bkfitp');
+    if (w) w.classList.toggle('on', m === 'width');
+    if (p) p.classList.toggle('on', m === 'page');
+    render(pageNo);
+  }
+
   function onClick(e) {
     if (!root) return;
     if (e.target.closest('#bkprev')) { go(-1); return; }
     if (e.target.closest('#bknext')) { go(1); return; }
-    if (e.target.closest('#bkfit')) {
-      var b = e.target.closest('#bkfit');
-      mode = mode === 'width' ? 'page' : 'width';
-      b.classList.toggle('on', mode === 'width');
-      b.textContent = mode === 'width' ? 'Fit width' : 'Fit page';
-      render(pageNo);
-    }
+    if (e.target.closest('#bkfitw')) { setMode('width'); return; }
+    if (e.target.closest('#bkfitp')) { setMode('page'); return; }
   }
 
   function init() {

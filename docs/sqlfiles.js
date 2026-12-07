@@ -101,12 +101,24 @@
     setStatus('BULK INSERT substituted: ' + n.toLocaleString() + ' rows loaded · ' + countsLine());
   }
 
+  function selectionIn(block) {
+    var sel = window.getSelection();
+    if (!sel || sel.isCollapsed) return null;
+    var txt = String(sel).trim();
+    if (!txt) return null;
+    var pre = block.querySelector('pre.code');
+    if (!pre || !sel.anchorNode || !pre.contains(sel.anchorNode)) return null;
+    return txt;
+  }
+
   function runStatement(block, item, silent) {
     var out = block.querySelector('.sqf-out');
     var stat = block.querySelector('.sqf-stat');
-    if (item.sub && !item.run) { if (!silent) loadCsv(block); else loadCsv(block); return true; }
+    if (item.sub && !item.run) { loadCsv(block); return true; }
+    var picked = selectionIn(block);
+    var sql = picked || item.run;
     var t0 = performance.now(), res;
-    try { res = DB.exec(item.run); }
+    try { res = DB.exec(sql); }
     catch (err) {
       out.innerHTML = '<div class="small-note bad">' + esc(err.message) + '</div>';
       stat.textContent = 'error';
@@ -121,7 +133,7 @@
       stat.textContent = ms + ' ms';
     } else {
       out.innerHTML = tableHTML(res[0].columns, res[0].values);
-      stat.textContent = res[0].values.length.toLocaleString() + ' rows · ' + ms + ' ms';
+      stat.textContent = (picked ? 'selection · ' : '') + res[0].values.length.toLocaleString() + ' rows · ' + ms + ' ms';
     }
     if (!silent) setStatus(countsLine());
     return true;
