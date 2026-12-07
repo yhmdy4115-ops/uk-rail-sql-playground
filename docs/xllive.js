@@ -80,6 +80,12 @@
       if (window.UKRailDashboard) dash = window.UKRailDashboard.mount(d, { fit: true, imgBase: BASE + 'img/' });
     } else if (window.UKRailSheets) {
       window.UKRailSheets.render(name, host);
+      /* the pivot sheets draw the workbook's own nav icons with paths relative to the
+         bundle root; the site serves the bundle from a subfolder, so re-base them */
+      host.querySelectorAll('img').forEach(function (i) {
+        var src = i.getAttribute('src') || '';
+        if (src.indexOf('img/') === 0) i.setAttribute('src', BASE + src);
+      });
     }
   }
 
