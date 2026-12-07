@@ -17,7 +17,7 @@
 
   function boxSize(t) {
     var cols = t.columns.length || 0;
-    return { w: Math.max(t.w || 200, 190), h: Math.max(t.h || 0, HEAD + cols * ROW + 14, 64) };
+    return { w: Math.max(t.w || 200, 190), h: Math.max(HEAD + cols * ROW + 14, 64) };
   }
 
   function buildModel(panel) {

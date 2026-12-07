@@ -468,6 +468,8 @@ a.dlink:hover, .dlink:hover { color:#FFB454; border-bottom-color:#FFB454; }
 .dview-count b{color:#EAF1FA}
 .dview-stage{background:#08111F;display:flex;justify-content:center;align-items:flex-start;max-height:72vh;overflow:hidden}
 .dview-img{display:block;max-width:100%;height:auto}
+.dview-img[hidden]{display:none}
+.dview-panel[hidden]{display:none}
 .dview-tabs{display:flex;gap:2px;overflow-x:auto;padding:6px 8px;background:rgba(255,255,255,.03);scrollbar-width:thin}
 .dview[data-pos="top"] .dview-tabs{border-bottom:1px solid rgba(255,255,255,.09)}
 .dview[data-pos="bottom"] .dview-tabs{border-top:1px solid rgba(255,255,255,.09)}
