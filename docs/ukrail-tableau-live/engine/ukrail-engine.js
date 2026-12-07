@@ -591,6 +591,7 @@
           title: d.key + ' / ' + s.key + ': ' + fmt('int', s.value)
         });
         if (bh > 12) body += text(x + bw / 2, y + bh / 2 + 3, fmt('int', s.value), { anchor: 'middle', size: 8 });
+        else if (s.value) body += text(x + bw + 3, y + bh / 2 + 3, fmt('int', s.value), { anchor: 'start', size: 8, fill: THEME.text });
       });
       body += text(x + bw / 2, top + plotH + 12, fit(String(ctx.name(sheet.dim, d.key)), slot - 2, 8.5),
         { anchor: 'middle', size: 9.5, fill: THEME.dim });
