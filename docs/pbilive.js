@@ -582,7 +582,7 @@
       var vals = data.map(function (r) { return r[ys[0]]; });
       var colors = data.map(function (r, i) { return catColor(v, r.k, i === 0 ? (v.fillDefault || '#40BBED') : ['#40BBED', '#1F6FBF', '#F2B134', '#34C77B', '#FF5A6A'][i % 5]); });
       traces.push({
-        type: 'pie', hole: 0.62, domain: { x: [0.13, 0.60], y: [0.05, 0.95] }, labels: data.map(function (r) { return r.k; }), values: vals,
+        type: 'pie', hole: 0.62, domain: { x: [0.20, 0.62], y: [0.05, 0.95] }, labels: data.map(function (r) { return r.k; }), values: vals,
         marker: { colors: colors, line: { color: '#12294A', width: 4 } },
         textinfo: 'text', textposition: 'outside', sort: false,
         text: data.map(function (r) { var vv = r[ys[0]] || 0; var tt = vals.reduce(function (a, b) { return a + (b || 0); }, 0);
@@ -635,7 +635,7 @@
         traces.forEach(function (t) {
           if (t.type !== 'bar') return;
           var kk = (M[t.name] && M[t.name].kind) || 'n';
-          var opt = { stacked: !!v.stacked, many: data.length > 12 };
+          var opt = { stacked: !!v.stacked, many: data.length > 12 || kind === 'combo' };
           t.text = t[horizontal ? 'x' : 'y'].map(function (val) { return labelFmt(val, kk, opt); });
           t.textposition = 'outside';
           t.textfont = { size: cl(v.labelSize, 12, 15), color: v.labelColor || '#FFFFFF', family: '"Segoe UI", system-ui, sans-serif' };
@@ -678,7 +678,7 @@
         layout.xaxis.type = 'category';
       }
       layout.barmode = stacked ? 'stack' : 'group';
-      layout.bargap = v.inner ? 0.25 : 0.3;
+      layout.bargap = kind === 'combo' ? 0.55 : (v.inner ? 0.25 : 0.3);
     }
 
     Plotly.react(plot, traces, layout, labels).then(function (gd) {
