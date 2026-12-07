@@ -101,6 +101,18 @@
       'Not Excel running here.</span></div>' +
       '</div>';
     ensureLoaded().then(function () {
+      /* the sheets module mounts its own hidden dashboard with a relative img base;
+         point every mount at the bundle folder so nothing requests /img/ */
+      if (window.UKRailDashboard && !window.UKRailDashboard.__based) {
+        var _m = window.UKRailDashboard.mount;
+        window.UKRailDashboard.mount = function (el, opts) {
+          opts = opts || {};
+          var base = opts.imgBase || 'img/';
+          if (base.indexOf('img/') === 0) opts.imgBase = BASE + base;
+          return _m(el, opts);
+        };
+        window.UKRailDashboard.__based = true;
+      }
       show(current);
       window.addEventListener('resize', function () {
         if (dash && current === '01_Dashboard') { try { dash.refresh(); } catch (e) {} }
