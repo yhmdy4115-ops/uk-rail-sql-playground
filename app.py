@@ -178,7 +178,12 @@ def pipeline_tab():
     tabs = st.tabs([f[1] for f in files])
     for tab, (fname, _, desc) in zip(tabs, files):
         with tab:
-            st.markdown(f'<div class="en"><b>{fname}</b> · {desc}</div>', unsafe_allow_html=True)
+            st.markdown(
+                f'<div class="en"><b>{fname}</b> · {desc} · '
+                f'<a class="dlink" href="{repo_url("SQL_Pipeline/" + fname)}" target="_blank" '
+                f'rel="noopener">open in the repo &#8599;</a></div>',
+                unsafe_allow_html=True,
+            )
             st.code((HERE / "pipeline" / fname).read_text(encoding="utf-8"), language="sql", line_numbers=True)
     st.markdown('<div class="en"><b>Star schema</b></div>'
                 '<div class="ar sub">نجم واحد و4 أبعاد: كل سؤال بقى استعلام واحد.</div>',
@@ -488,8 +493,13 @@ def page_data():
          "الداتا تدريبية بنفس شكل تذاكر القطار، مش أرقام National Rail الرسمية.")
     st.markdown(
         f'<div class="en small-note">Dataset source: <a class="dlink" href="{DATASET_URL}" '
-        'target="_blank" rel="noopener">railway.csv in the team repository</a>.</div>'
-        '<div class="ar small-note ta-l">مصدر الداتا: ملف railway.csv في ريبو الفريق.</div>',
+        'target="_blank" rel="noopener">railway.csv in the team repository</a> · cleaned output: '
+        f'<a class="dlink" href="{repo_url("railway_clean.csv")}" target="_blank" rel="noopener">'
+        'railway_clean.csv</a> · column list: '
+        f'<a class="dlink" href="{repo_url("UK Train Rides/railway_data_dictionary.csv")}" '
+        'target="_blank" rel="noopener">railway_data_dictionary.csv</a>.</div>'
+        '<div class="ar small-note ta-l">مصدر الداتا: ملف railway.csv في ريبو الفريق، والمخرج بعد '
+        'التنضيف railway_clean.csv، وشرح الأعمدة في railway_data_dictionary.csv.</div>',
         unsafe_allow_html=True,
     )
     nav_buttons("data")
@@ -783,6 +793,47 @@ def preset_chart(preset, df):
 # --------------------------------------------------------------------------
 # Sidebar nav + dispatch
 # --------------------------------------------------------------------------
+from urllib.parse import quote as _quote
+
+REPO_BLOB = "https://github.com/hassanmhsalem-dot/UK-Train-Rides/blob/main/"
+
+
+def repo_url(path: str) -> str:
+    return REPO_BLOB + _quote(path)
+
+
+# every project file the site talks about, with the link the reader can open
+PROJECT_FILES = [
+    ("UK_National_Rail_Project_Documentation.pdf", "Project documentation, the 35 pages above."),
+    ("UK_National_Rail_Project_Presentation.pptx", "Backup deck, if the site cannot be opened."),
+    ("1-UK_Train_Rides_Excel_Dashboard.xlsx", "Excel dashboard: 9 sheets, 7 pivots, 15 charts."),
+    ("2-UK_Train_Rides_PowerBI_Dashboard.pbix", "Power BI file: the model and its 5 pages."),
+    ("3-UK_Train_Rides_Tableau_Dashboard.twbx", "Tableau workbook: 4 dashboards and a story."),
+    ("clean_data.ipynb", "The cleaning notebook, the one that runs on this site."),
+    ("UK Train Rides/railway.csv", "The raw data: 31,653 rows, 18 columns."),
+    ("railway_clean.csv", "The cleaned data: 31,653 rows, 27 columns."),
+    ("UK Train Rides/railway_data_dictionary.csv", "Column dictionary for the raw file."),
+    ("SQL_Pipeline/01_schema_staging.sql", "T-SQL 1: staging table and the CSV import."),
+    ("SQL_Pipeline/02_data_cleaning.sql", "T-SQL 2: the cleaning rules and checks."),
+    ("SQL_Pipeline/03_star_schema_dwh.sql", "T-SQL 3: 4 dimensions and the fact table."),
+    ("SQL_Pipeline/04_analytics_queries.sql", "T-SQL 4: 12 queries, one question each."),
+]
+
+
+def files_block():
+    rows = "".join(
+        f'<div class="frow"><span class="fname">{n}</span>'
+        f'<span class="fdesc">{d}</span>'
+        f'<a class="dlink" href="{repo_url(n)}" target="_blank" rel="noopener">open &#8599;</a></div>'
+        for n, d in PROJECT_FILES
+    )
+    return (
+        '<div class="files"><div class="en"><b>Every project file</b> \u00b7 in the team repository</div>'
+        '<div class="ar sub ta-l">كل ملفات المشروع، وكل واحد بلينكه على GitHub.</div>'
+        f'{rows}</div>'
+    )
+
+
 BOOK_HTML = (
     '<div class="book" id="book" data-src="assets/docs/UK_National_Rail_Project_Documentation.pdf">'
     '<div class="bookbar">'
@@ -820,6 +871,8 @@ def page_docs():
         f'<a class="dlink" href="{PPTX_URL}" target="_blank" rel="noopener">الباوربوينت</a></div>',
         unsafe_allow_html=True,
     )
+    st.markdown("")
+    st.markdown(files_block(), unsafe_allow_html=True)
     st.markdown("")
     nav_buttons("docs")
 

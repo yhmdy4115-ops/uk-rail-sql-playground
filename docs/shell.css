@@ -413,3 +413,18 @@ a.dlink:hover, .dlink:hover { color:#FFB454; border-bottom-color:#FFB454; }
   .bookframe{height:auto}
   .bookbar .pill{font-size:.84rem;padding:6px 10px}
 }
+
+/* ---- the project files list on the Docs page ---- */
+.files{border:1px solid rgba(127,179,232,.24);border-radius:14px;padding:10px 14px 8px;
+  background:linear-gradient(180deg, rgba(18,35,63,.66) 0%, rgba(11,23,47,.44) 100%);margin:6px 0 12px}
+.frow{display:flex;gap:14px;align-items:baseline;padding:7px 0;border-top:1px solid rgba(127,179,232,.12)}
+.frow:first-of-type{border-top:0}
+.fname{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:.82rem;color:#D6E2F2;
+  flex:0 0 auto;max-width:54%;word-break:break-all}
+.fdesc{color:#8FA6C4;font-size:.82rem;flex:1 1 auto;line-height:1.5}
+.frow a{flex:0 0 auto;white-space:nowrap;font-size:.82rem}
+@media (max-width:640px){
+  .frow{flex-wrap:wrap;gap:2px 10px}
+  .fname{max-width:100%}
+  .fdesc{flex:1 1 100%}
+}
