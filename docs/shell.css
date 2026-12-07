@@ -597,3 +597,4 @@ a.dlink:hover, .dlink:hover { color:#FFB454; border-bottom-color:#FFB454; }
 .tbl-pill:hover{filter:brightness(1.25)}
 .tbl-pill.on{background:#E88B1A;border-color:#E88B1A;color:#0B172F}
 .tblhost{min-height:320px;background:#0B172F;border-radius:10px;overflow:hidden}
+.xlhost{overflow:auto}
