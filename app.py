@@ -338,10 +338,11 @@ def nav_buttons(current: str):
 
 def route_strip(current: str):
     parts = []
-    for i, (k, en, _) in enumerate(STOPS):
+    chain = [s for s in STOPS if s[0] != "docs"]
+    for i, (k, en, _) in enumerate(chain):
         col = NAVY if k == current else ORANGE
         parts.append(f'<div class="st"><div class="dot {"on" if k == current else ""}">{svg(k, 18, col)}</div>{en}</div>')
-        if i < len(STOPS) - 1:
+        if i < len(chain) - 1:
             parts.append('<div class="rail"></div>')
     st.markdown(f'<div class="route">{"".join(parts)}</div>', unsafe_allow_html=True)
 
@@ -709,7 +710,10 @@ st.markdown(theme_v4.css(HERO), unsafe_allow_html=True)
 
 
 def route_strip(current: str):
-    st.markdown(ui_v4.route_strip_html(STOPS, KEYS.index(current), svg), unsafe_allow_html=True)
+    chain = [s for s in STOPS if s[0] != "docs"]
+    keys = [s[0] for s in chain]
+    st.markdown(ui_v4.route_strip_html(chain, keys.index(current) if current in keys else -1, svg),
+                unsafe_allow_html=True)
 
 
 def big_number(num, line_en, line_ar):
@@ -794,7 +798,7 @@ BOOK_HTML = (
 
 
 def page_docs():
-    stage_header("07", "Documentation",
+    stage_header("", "Documentation",
                  "The project document, page by page.",
                  "الوثيقة، صفحة بصفحة.", "docs")
     st.markdown(
@@ -855,11 +859,12 @@ def stage_header(no: str, title: str, sub_en: str, sub_ar: str, key: str = "home
     ui_v4.scroll_top(key)
     acc = v6_assets.ACCENTS.get(key, ORANGE)
     img = _STATION_IMG.get(key, _STATION_IMG["home"])
+    _eyebrow = '<div class="no">STOP ' + no + '</div>' if no else ''
     st.markdown(
         f'<div class="stage-hdr" style="--acc:{acc};background-image:'
         f'linear-gradient(96deg, rgba(11,23,47,.98) 0%, rgba(11,23,47,.93) 44%, rgba(18,35,63,.55) 72%, rgba(18,35,63,.18) 100%),'
         f'url(data:image/jpeg;base64,{img});">'
-        f'<div class="no">STOP {no}</div><h2>{title}</h2>'
+        f'{_eyebrow}<h2>{title}</h2>'
         f'<p class="en">{sub_en}</p><p class="ar sub ta-l">{sub_ar}</p></div>',
         unsafe_allow_html=True,
     )
