@@ -51,7 +51,7 @@
     function draw() {
       var p = POINTS[idx];
       count.textContent = 'Point ' + (idx + 1) + ' of ' + POINTS.length;
-      caption.textContent = p.caption || nameOf(p.dashboard);
+      caption.textContent = p.caption || '';
       caption.classList.toggle('ukr-story-sub', !p.caption);
       dots.innerHTML = '';
       POINTS.forEach(function (_, i) {
