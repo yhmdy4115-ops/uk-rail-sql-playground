@@ -1,14 +1,15 @@
-/* The site's own live version of the Power BI report's four chart pages.
-   Every number comes from this site's warehouse (railway.sqlite) with the
-   same measures the .pbix defines, read in the browser with sql.js. */
+/* The site's own live rebuild of the Power BI report's four chart pages.
+   Layout, colours, page size and every decorative element come from the .pbix
+   (pbi-live.json); the numbers come from this site's warehouse in the browser. */
 (function () {
   'use strict';
 
-  var SQLJS = null, DB = null, bootP = null;
-  var C = { orange: '#E88B1A', sky: '#7FB3E8', violet: '#9C86F5', amber: '#E8B01A', teal: '#2FBF9F', grey: '#7C8FA8' };
+  var LIVE = null, DB = null, bootP = null, HOST = null, PAGE = 0;
+  var S = { filters: {}, hi: null };
 
   function vq(k) { return (window.__V && window.__V[k]) || '1'; }
-  function esc(s) { return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
+  function esc(s) { return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
+  function attr(s) { return esc(s).replace(/'/g, '&#39;'); }
 
   function gunzip(url) {
     return fetch(url).then(function (r) {
@@ -31,28 +32,22 @@
   }
 
   var VIEW = [
-    'CREATE VIEW v AS SELECT',
-    '  f.price AS price, f.lead_time_days AS lead, f.delay_minutes AS delay_minutes,',
-    '  f.is_delayed AS is_delayed, f.is_cancelled AS is_cancelled,',
-    '  CAST(substr(f.departure_time,1,2) AS INTEGER) AS dep_hour,',
-    '  d.full_date AS jdate, d.month_num AS month_no, d.month_name AS month_name,',
-    '  d.day_name AS day_name, d.day_of_week AS day_of_week,',
-    '  ds1.station_name AS dep_station, ds2.station_name AS arr_station,',
-    '  ds1.station_name || \' -> \' || ds2.station_name AS journey_route,',
-    '  replace(replace(replace(replace(replace(ds1.station_name || \' -> \' || ds2.station_name,',
-    '    \'London \', \'\'), \'Liverpool Lime Street\', \'Liverpool\'),',
-    '    \'Manchester Piccadilly\', \'Manchester\'), \'Birmingham New Street\', \'Birmingham\'),',
-    '    \' -> \', \' \u2192 \') AS route_short,',
-    '  tp.ticket_class AS ticket_class, tp.ticket_type AS ticket_type, tp.railcard AS railcard,',
-    '  tp.purchase_type AS purchase_type, tp.payment_method AS payment_method,',
-    '  js.journey_status AS journey_status, js.reason_for_delay AS reason_for_delay,',
-    '  js.refund_request AS refund_request,',
-    '  CASE WHEN f.delay_minutes <= 0 THEN NULL',
-    '       WHEN f.delay_minutes <= 15 THEN \'1\u201315 min\'',
-    '       WHEN f.delay_minutes <= 30 THEN \'16\u201330 min\'',
-    '       WHEN f.delay_minutes <= 60 THEN \'31\u201360 min\'',
-    '       WHEN f.delay_minutes <= 120 THEN \'61\u2013120 min\'',
-    '       ELSE \'120+ min\' END AS delay_bucket',
+    'CREATE VIEW v AS SELECT f.price AS price, f.lead_time_days AS lead, f.delay_minutes AS delay_minutes,',
+    ' f.is_delayed AS is_delayed, f.is_cancelled AS is_cancelled,',
+    ' CAST(substr(f.departure_time,1,2) AS INTEGER) AS dep_hour,',
+    ' d.full_date AS jdate, d.month_num AS month_no, d.month_name AS month_name,',
+    ' d.day_name AS day_name, d.day_of_week AS day_of_week,',
+    " ds1.station_name || ' -> ' || ds2.station_name AS journey_route,",
+    " replace(replace(replace(replace(replace(ds1.station_name || ' -> ' || ds2.station_name,",
+    "  'London ', ''), 'Liverpool Lime Street', 'Liverpool'), 'Manchester Piccadilly', 'Manchester'),",
+    "  'Birmingham New Street', 'Birmingham'), ' -> ', ' \u2192 ') AS route_short,",
+    ' tp.ticket_class AS ticket_class, tp.ticket_type AS ticket_type, tp.railcard AS railcard,',
+    ' tp.purchase_type AS purchase_type, tp.payment_method AS payment_method,',
+    ' js.journey_status AS journey_status, js.reason_for_delay AS reason_for_delay,',
+    ' js.refund_request AS refund_request,',
+    " CASE WHEN f.delay_minutes <= 0 THEN NULL WHEN f.delay_minutes <= 15 THEN '1\u201315 min'",
+    "  WHEN f.delay_minutes <= 30 THEN '16\u201330 min' WHEN f.delay_minutes <= 60 THEN '31\u201360 min'",
+    "  WHEN f.delay_minutes <= 120 THEN '61\u2013120 min' ELSE '120+ min' END AS delay_bucket",
     'FROM fact_journeys f',
     'JOIN dim_date d ON d.date_key = f.journey_date_key',
     'JOIN dim_station ds1 ON ds1.station_key = f.departure_station_key',
@@ -63,11 +58,15 @@
 
   function boot() {
     if (bootP) return bootP;
-    bootP = Promise.all([lib(), gunzip('railway.sqlite.gz?v=' + vq('dbgz'))]).then(function (a) {
-      SQLJS = a[0];
-      DB = new SQLJS.Database(a[1]);
+    bootP = Promise.all([
+      lib(),
+      gunzip('railway.sqlite.gz?v=' + vq('dbgz')),
+      fetch('pbi-live.json?v=' + vq('pbi-live.json')).then(function (r) { return r.json(); })
+    ]).then(function (a) {
+      DB = new a[0].Database(a[1]);
       DB.exec(VIEW);
-      return DB;
+      LIVE = a[2];
+      return LIVE;
     });
     return bootP;
   }
@@ -80,460 +79,704 @@
     st.free();
     return out;
   }
-  function one(sql, args) { var r = rows(sql, args); return r.length ? r[0] : {}; }
 
-  /* ---------- filter state ---------- */
-  var DIM = {
-    ticket_type: 'ticket_type', purchase_type: 'purchase_type', ticket_class: 'ticket_class',
-    railcard: 'railcard', journey_status: 'journey_status', reason_for_delay: 'reason_for_delay',
-    month_name: 'month_name', day_name: 'day_name', delay_bucket: 'delay_bucket',
-    dep_hour: 'dep_hour', journey_route: 'journey_route', route_short: 'route_short', jdate: 'jdate'
+  /* ---------- column -> SQL name ---------- */
+  var COL = {
+    'Fact_Rides.Journey Status': 'journey_status', 'Fact_Rides.Ticket Class': 'ticket_class',
+    'Fact_Rides.Ticket Type': 'ticket_type', 'Fact_Rides.Railcard': 'railcard',
+    'Fact_Rides.Purchase Type': 'purchase_type', 'Fact_Rides.Payment Method': 'payment_method',
+    'Fact_Rides.Reason for Delay': 'reason_for_delay', 'Fact_Rides.Departure Hour': 'dep_hour',
+    'Fact_Rides.Journey Route': 'journey_route', 'Fact_Rides.Route Short': 'route_short',
+    'Fact_Rides.Delay Bucket': 'delay_bucket', 'Fact_Rides.Month': 'month_name',
+    'Dim_Date.Date': 'jdate', 'Dim_Date.Day Name': 'day_name'
   };
-  var LABEL = {
-    ticket_type: 'Ticket Type', purchase_type: 'Purchase Type', ticket_class: 'Ticket Class',
-    railcard: 'Railcard', journey_status: 'Journey Status', reason_for_delay: 'Reason for Delay',
-    month_name: 'Month', day_name: 'Day', delay_bucket: 'Delay Bucket', dep_hour: 'Departure Hour',
-    journey_route: 'Journey Route', route_short: 'Route Short', jdate: 'Date'
-  };
-  var S = { page: 'overview', filters: {}, highlight: null };
 
+  /* ---------- measures ---------- */
+  var M = {
+    'Total Rides': { sql: 'COUNT(*)', kind: 'n' },
+    'Total Tickets': { sql: 'COUNT(*)', kind: 'n' },
+    'Total Revenue': { sql: 'SUM(price)', kind: 'money' },
+    'Avg Ticket Price': { sql: 'AVG(price)', kind: 'money1' },
+    'Avg Daily Revenue': { sql: 'SUM(price) * 1.0 / NULLIF(COUNT(DISTINCT jdate), 0)', kind: 'money3' },
+    'Delayed Rides': { sql: 'SUM(is_delayed)', kind: 'n' },
+    'Cancelled Rides': { sql: 'SUM(is_cancelled)', kind: 'n' },
+    'Disrupted Rides': { sql: 'SUM(is_delayed) + SUM(is_cancelled)', kind: 'n' },
+    'Refund Requests': { sql: "SUM(CASE WHEN refund_request = 'Yes' THEN 1 ELSE 0 END)", kind: 'n' },
+    'On Time %': { sql: "SUM(CASE WHEN journey_status = 'On Time' THEN 1 ELSE 0 END) * 1.0 / COUNT(*)", kind: 'pct2' },
+    'Delayed %': { sql: 'SUM(is_delayed) * 1.0 / COUNT(*)', kind: 'pct2' },
+    'Cancelled %': { sql: 'SUM(is_cancelled) * 1.0 / COUNT(*)', kind: 'pct2' },
+    'Disrupted %': { sql: '(SUM(is_delayed) + SUM(is_cancelled)) * 1.0 / COUNT(*)', kind: 'pct2' },
+    'Refund Rate': { sql: "SUM(CASE WHEN refund_request = 'Yes' THEN 1 ELSE 0 END) * 1.0 / COUNT(*)", kind: 'pct2' },
+    'Refund Rate (Disrupted)': {
+      sql: "SUM(CASE WHEN refund_request = 'Yes' AND journey_status IN ('Delayed','Cancelled') THEN 1 ELSE 0 END) * 1.0 / NULLIF(SUM(is_delayed) + SUM(is_cancelled), 0)",
+      kind: 'pct2'
+    },
+    'Railcard Usage %': { sql: "SUM(CASE WHEN railcard <> 'None' THEN 1 ELSE 0 END) * 1.0 / COUNT(*)", kind: 'pct2' },
+    'Online Share %': { sql: "SUM(CASE WHEN purchase_type = 'Online' THEN 1 ELSE 0 END) * 1.0 / COUNT(*)", kind: 'pct2' },
+    'Max Days in Advance': { sql: 'MAX(lead)', kind: 'n' },
+    'Same-Day Booking %': { sql: 'SUM(CASE WHEN lead = 0 THEN 1 ELSE 0 END) * 1.0 / COUNT(*)', kind: 'pct1' },
+    'Avg Days in Advance': { sql: 'AVG(lead)', kind: 'dec1' },
+    'Early Booking %': { sql: 'SUM(CASE WHEN lead >= 7 THEN 1 ELSE 0 END) * 1.0 / COUNT(*)', kind: 'pct0' },
+    'Delay Bucket Rides': { sql: 'COUNT(*)', kind: 'n', extra: "journey_status = 'Delayed' AND delay_minutes > 0" }
+  };
+
+  /* the .pbix stores font sizes in points; the canvas is laid out in pixels */
+  var PT = 1.2;
+  function px(v, dflt) {
+    var n = Number(v);
+    if (!isFinite(n) || n <= 0) n = dflt;
+    return Math.round(n * PT);
+  }
+  function off(x) { return x === false || x === 'false' || x === 0 || x === '0'; }
+  function cl(v, dflt, max) { return Math.min(px(v, dflt), max); }
+
+  function fmt(kind, v) {
+    if (v === null || v === undefined || (typeof v === 'number' && isNaN(v))) return '\u2014';
+    v = Number(v);
+    switch (kind) {
+      case 'pct0': return (v * 100).toFixed(0) + '%';
+      case 'pct1': return (v * 100).toFixed(1) + '%';
+      case 'pct2': return (v * 100).toFixed(2) + '%';
+      case 'dec1': return v.toFixed(1);
+      case 'money': return Math.abs(v) >= 1000 ? '\u00a3' + (v / 1000).toFixed(2) + 'K' : '\u00a3' + v.toFixed(2);
+      case 'money1': return Math.abs(v) >= 1000 ? '\u00a3' + (v / 1000).toFixed(2) + 'K' : '\u00a3' + v.toFixed(1);
+      case 'money3': return Math.abs(v) >= 1000 ? '\u00a3' + (v / 1000).toFixed(3) + 'K' : '\u00a3' + v.toFixed(3);
+      case 'n': return String(Math.round(v));
+      default: return String(v);
+    }
+  }
+
+  /* ---------- filters ---------- */
   function where(except) {
     var parts = ['1=1'], args = [];
     Object.keys(S.filters).forEach(function (k) {
       if (except && except.indexOf(k) >= 0) return;
-      parts.push(DIM[k] + ' = ?');
-      args.push(S.filters[k]);
+      var f = S.filters[k];
+      if (f && f.length) {
+        parts.push(COL[k] + ' IN (' + f.map(function () { return '?'; }).join(',') + ')');
+        f.forEach(function (v) { args.push(v); });
+      }
     });
     return { sql: parts.join(' AND '), args: args };
   }
 
-  /* ---------- formatting ---------- */
-  function n0(v) { return (v === null || v === undefined || isNaN(v)) ? '\u2014' : Math.round(v).toLocaleString('en-GB'); }
-  function money(v) { return (v === null || isNaN(v)) ? '\u2014' : '\u00a3' + Number(v).toLocaleString('en-GB', { minimumFractionDigits: 2, maximumFractionDigits: 2 }); }
-  function money0(v) { return (v === null || isNaN(v)) ? '\u2014' : '\u00a3' + Math.round(v).toLocaleString('en-GB'); }
-  function pct(v) { return (v === null || isNaN(v)) ? '\u2014' : (v * 100).toFixed(2) + '%'; }
-  function dec1(v) { return (v === null || isNaN(v)) ? '\u2014' : Number(v).toFixed(1); }
+  function filterActive(k) { return !!(S.filters[k] && S.filters[k].length); }
 
-  /* ---------- measures over the filtered set ---------- */
-  function measures(except) {
-    var w = where(except);
-    var r = one(
-      'SELECT COUNT(*) n, SUM(price) rev, SUM(is_delayed) dl, SUM(is_cancelled) cx,' +
-      ' SUM(CASE WHEN refund_request = \'Yes\' THEN 1 ELSE 0 END) rf,' +
-      ' SUM(CASE WHEN refund_request = \'Yes\' AND journey_status IN (\'Delayed\',\'Cancelled\') THEN 1 ELSE 0 END) rfd,' +
-      ' MAX(lead) mx, AVG(lead) av, SUM(CASE WHEN lead = 0 THEN 1 ELSE 0 END) same,' +
-      ' SUM(CASE WHEN lead >= 7 THEN 1 ELSE 0 END) early,' +
-      ' SUM(CASE WHEN purchase_type = \'Online\' THEN 1 ELSE 0 END) onl,' +
-      ' SUM(CASE WHEN railcard <> \'None\' THEN 1 ELSE 0 END) rlc,' +
-      ' COUNT(DISTINCT jdate) days,' +
-      ' SUM(CASE WHEN journey_status = \'On Time\' THEN 1 ELSE 0 END) ontime' +
-      ' FROM v WHERE ' + w.sql, w.args);
-    r.disrupted = (r.dl || 0) + (r.cx || 0);
-    return r;
+  function toggle(k, v) {
+    var cur = S.filters[k] || [];
+    var i = cur.indexOf(v);
+    if (i >= 0) cur.splice(i, 1); else cur.push(v);
+    if (cur.length) S.filters[k] = cur; else delete S.filters[k];
+    render();
   }
 
-  /* ---------- plotly helpers ---------- */
-  var BASE = {
-    paper_bgcolor: 'rgba(0,0,0,0)', plot_bgcolor: 'rgba(0,0,0,0)',
-    font: { color: '#C6D5E8', family: 'inherit', size: 11 },
-    margin: { l: 8, r: 12, t: 8, b: 8 },
-    hoverlabel: { bgcolor: '#12203a', bordercolor: 'rgba(232,139,26,.5)', font: { color: '#F3E3CB', size: 12 } },
-    showlegend: false
-  };
-  var AX = { gridcolor: 'rgba(255,255,255,.07)', zeroline: false, tickfont: { size: 10.5 }, automargin: true };
-  function plot(el, traces, layout) {
-    var L = Object.assign({}, BASE, layout || {});
-    L.xaxis = Object.assign({}, AX, (layout && layout.xaxis) || {});
-    L.yaxis = Object.assign({}, AX, (layout && layout.yaxis) || {});
-    Plotly.react(el, traces, L, { displayModeBar: false, responsive: true, displaylogo: false });
+  /* ---------- page shell ---------- */
+  function page() { return LIVE.pages[PAGE]; }
+
+  function render() {
+    if (!HOST) return;
+    var p = page();
+    var canvas = HOST.querySelector('#lvcanvas');
+    canvas.style.width = p.w + 'px';
+    canvas.style.height = p.h + 'px';
+    canvas.innerHTML = '';
+    fit();
+    p.visuals.forEach(function (v) { canvas.appendChild(drawVisual(v, p)); });
+    requestAnimationFrame(function () { resizePlots(canvas); fitText(canvas); });
+    // chips
+    var bar = HOST.querySelector('#lvchips');
+    var keys = Object.keys(S.filters);
+    bar.innerHTML = keys.length
+      ? keys.map(function (k) {
+          return '<span class="lvchip">' + esc(k) + ': <b>' + esc(S.filters[k].join(', ')) + '</b>' +
+            '<button type="button" data-clr="' + attr(k) + '">\u00d7</button></span>';
+        }).join('') + '<button class="lvchip-x" type="button" data-clr-all="1">clear all</button>'
+      : '<span class="lvchip quiet">nothing filtered: the whole table</span>';
+    bar.querySelectorAll('[data-clr]').forEach(function (b) {
+      b.addEventListener('click', function () { delete S.filters[b.getAttribute('data-clr')]; render(); });
+    });
+    var all = bar.querySelector('[data-clr-all]');
+    if (all) all.addEventListener('click', function () { S.filters = {}; render(); });
   }
 
-  function card(label, value, sub) {
-    return '<div class="lvcard"><div class="lvk">' + esc(label) + '</div><div class="lvv">' + value + '</div>'
-      + (sub ? '<div class="lvs">' + esc(sub) + '</div>' : '') + '</div>';
-  }
-  function box(title, sub, id, cls) {
-    return '<div class="lvbox ' + (cls || '') + '"><div class="lvb-h">' + esc(title)
-      + (sub ? '<span class="lvb-s">' + esc(sub) + '</span>' : '') + '</div>'
-      + '<div class="lvplot" id="' + id + '"></div></div>';
-  }
-
-  function clickHandler(el, dim, value, page) {
-    el.removeAllListeners && el.removeAllListeners('plotly_click');
-    el.on('plotly_click', function (d) {
-      var pt = (d && d.points && d.points[0]) ? d.points[0] : null;
-      if (!pt) return;
-      var v = pt.customdata;
-      if (v === undefined || v === null) v = pt.label;
-      if (v === undefined || v === null) return;
-      var key = v;
-      while (key && typeof key === 'object' && key.length) key = key[0];
-      if (S.filters[dim] === key) delete S.filters[dim];
-      else S.filters[dim] = key;
-      S.highlight = (S.filters[dim] === key) ? { dim: dim, value: key } : null;
-      render(page);
+  function resizePlots(root) {
+    if (!window.Plotly || !Plotly.Plots) return;
+    root.querySelectorAll('.lvplot').forEach(function (d) {
+      if (d._fullLayout) { try { Plotly.Plots.resize(d); } catch (e) { } }
     });
   }
 
-  /* ---------- pages ---------- */
-  var PAGES = [
-    { key: 'overview', name: 'Overview', ar: '\u0646\u0641\u0633 \u0627\u0644\u0635\u0641\u062d\u0629: \u062b\u0644\u0627\u062b\u0629 \u0623\u0631\u0642\u0627\u0645 \u0648\u062f\u0627\u0626\u0631\u0629 \u0627\u0644\u062d\u0627\u0644\u0629.' },
-    { key: 'revenue', name: 'Revenue & Routes', ar: '\u0627\u0644\u0625\u064a\u0631\u0627\u062f\u0627\u062a \u0648\u0627\u0644\u062e\u0637\u0648\u0637\u060c \u0628\u0646\u0641\u0633 \u0627\u0644\u0645\u0642\u0627\u064a\u064a\u0633.' },
-    { key: 'tickets', name: 'Tickets & Customers', ar: '\u0627\u0644\u062a\u0630\u0627\u0643\u0631 \u0648\u0627\u0644\u0639\u0645\u0644\u0627\u0621\u060c \u0628\u0646\u0641\u0633 \u0627\u0644\u0645\u0642\u0627\u064a\u064a\u0633.' },
-    { key: 'performance', name: 'Performance & Refunds', ar: '\u0627\u0644\u0623\u062f\u0627\u0621 \u0648\u0627\u0644\u0627\u0633\u062a\u0631\u062f\u0627\u062f\u0627\u062a\u060c \u0628\u0646\u0641\u0633 \u0627\u0644\u0645\u0642\u0627\u064a\u064a\u0633.' }
-  ];
-
-  function pageOverview(root) {
-    var m = measures();
-    var h = '<div class="lvrow">'
-      + card('Total Tickets', n0(m.n), 'COUNTROWS(Fact_Rides)')
-      + card('Total Revenue', money0(m.rev), 'SUM(Price)')
-      + card('On Time %', pct(m.ontime / m.n), 'On Time Rides / Total Rides')
-      + '</div>';
-    h += '<div class="lvrow2">'
-      + '<div class="lvbox"><div class="lvb-h">Booking lead time snapshot<span class="lvb-s">four measures on days in advance</span></div>'
-      + '<table class="lvt"><tbody>'
-      + '<tr><td>Max Days in Advance</td><td>' + n0(m.mx) + '</td></tr>'
-      + '<tr><td>Same-Day Booking %</td><td>' + pct(m.same / m.n) + '</td></tr>'
-      + '<tr><td>Avg Days in Advance</td><td>' + dec1(m.av) + '</td></tr>'
-      + '<tr><td>Early Booking % (7+ days)</td><td>' + pct(m.early / m.n) + '</td></tr>'
-      + '</tbody></table></div>'
-      + box('Journey status by total revenue', 'click a slice to filter the other visuals', 'lv-ov-donut') + '</div>';
-    root.innerHTML = h;
-
-    var r = rows('SELECT journey_status k, SUM(price) v FROM v WHERE ' + where().sql + ' GROUP BY 1 ORDER BY v DESC', where().args);
-    plot(root.querySelector('#lv-ov-donut'), [{
-      type: 'pie', hole: .55, labels: r.map(function (x) { return x.k; }), values: r.map(function (x) { return x.v; }),
-      customdata: r.map(function (x) { return [x.k]; }),
-      marker: { colors: [C.orange, C.sky, C.violet], line: { color: '#0B172F', width: 2 } },
-      textinfo: 'label+percent', textfont: { size: 11.5, color: '#0B172F' },
-      hovertemplate: '%{label}<br>\u00a3%{value:,.0f}<extra></extra>'
-    }], { margin: { l: 6, r: 6, t: 6, b: 6 }, showlegend: false });
-    clickHandler(root.querySelector('#lv-ov-donut'), 'journey_status', null, 'overview');
+  function fitText(root) {
+    root.querySelectorAll('.lvtxt').forEach(function (el) {
+      var host = el.parentNode;
+      var guard = 0;
+      while (el.scrollWidth > host.clientWidth && guard < 26) {
+        el.querySelectorAll('span').forEach(function (sp) {
+          var f = parseFloat(sp.style.fontSize) || 14;
+          sp.style.fontSize = Math.max(9, Math.round(f * 0.92)) + 'px';
+        });
+        guard++;
+      }
+    });
   }
 
-  function pageRevenue(root) {
-    var m = measures();
-    var h = '<div class="lvrow">'
-      + card('Total Revenue', money0(m.rev), 'SUM(Price)')
-      + card('Avg Ticket Price', money(m.rev / m.n), 'Total Revenue / Total Rides')
-      + card('Avg Daily Revenue', money(m.rev / (m.days || 1)), 'Total Revenue / Active Days, ' + n0(m.days) + ' active days')
-      + card('Total Tickets', n0(m.n), 'COUNTROWS(Fact_Rides)')
-      + '</div>';
-    h += slicerHTML('month_name', 'Month');
-    h += '<div class="lvrow2">' + box('Total revenue by date, with its 7-day average', 'click a day to filter', 'lv-rv-line', 'wide') + '</div>';
-    h += '<div class="lvrow3">'
-      + box('Daily revenue analysis: average daily revenue by day of week', 'click a bar to filter', 'lv-rv-day')
-      + box('Revenue by ticket class', 'click a slice to filter', 'lv-rv-class')
-      + box('Top 10 routes by total revenue', 'click a bar to filter', 'lv-rv-route')
-      + '</div>';
-    root.innerHTML = h;
-    wireSlicers(root, 'revenue');
-
-    var w = where(['jdate']);
-    var ser = rows('SELECT jdate d, SUM(price) v FROM v WHERE ' + w.sql + ' GROUP BY 1 ORDER BY 1', w.args);
-    var a7 = [], run = [];
-    ser.forEach(function (x, i) {
-      run.push(x.v);
-      var from = Math.max(0, i - 6);
-      var sum = 0;
-      for (var k = from; k <= i; k++) sum += run[k];
-      a7.push(sum / (i - from + 1));
-    });
-    var dates = ser.map(function (x) { return String(x.d).slice(0, 10); });
-    plot(root.querySelector('#lv-rv-line'), [
-      { type: 'scatter', mode: 'lines', name: 'Total Revenue', x: dates, y: ser.map(function (x) { return x.v; }),
-        line: { color: C.orange, width: 1.4 }, customdata: ser.map(function (x) { return [String(x.d).slice(0, 10)]; }),
-        hovertemplate: '%{x}<br>Total Revenue \u00a3%{y:,.0f}<extra></extra>' },
-      { type: 'scatter', mode: 'lines', name: 'Revenue 7D Avg', x: dates, y: a7,
-        line: { color: C.sky, width: 2 }, hoverinfo: 'skip' }
-    ], {
-      showlegend: true, legend: { orientation: 'h', y: 1.12, x: 0, font: { size: 10.5, color: '#9FB4CE' } },
-      margin: { l: 8, r: 8, t: 26, b: 8 },
-      yaxis: { tickprefix: '\u00a3', tickformat: ',.0f' }
-    });
-    clickHandler(root.querySelector('#lv-rv-line'), 'jdate', null, 'revenue');
-
-    var w2 = where(['day_name']);
-    var day = rows('SELECT day_name k, day_of_week o, SUM(price) v, COUNT(DISTINCT jdate) d FROM v WHERE ' + w2.sql + ' GROUP BY 1,2 ORDER BY 2', w2.args);
-    plot(root.querySelector('#lv-rv-day'), [{
-      type: 'bar', x: day.map(function (x) { return x.k; }), y: day.map(function (x) { return x.v / (x.d || 1); }),
-      customdata: day.map(function (x) { return [x.k]; }),
-      marker: { color: C.orange }, hovertemplate: '%{x}<br>Avg daily revenue \u00a3%{y:,.2f}<extra></extra>'
-    }], { yaxis: { tickprefix: '\u00a3', tickformat: ',.0f' }, xaxis: { tickangle: 0 } });
-    clickHandler(root.querySelector('#lv-rv-day'), 'day_name', null, 'revenue');
-
-    var w3 = where(['ticket_class']);
-    var cls = rows('SELECT ticket_class k, SUM(price) v FROM v WHERE ' + w3.sql + ' GROUP BY 1 ORDER BY v DESC', w3.args);
-    plot(root.querySelector('#lv-rv-class'), [{
-      type: 'pie', hole: .55, labels: cls.map(function (x) { return x.k; }), values: cls.map(function (x) { return x.v; }),
-      customdata: cls.map(function (x) { return [x.k]; }),
-      marker: { colors: [C.orange, C.violet], line: { color: '#0B172F', width: 2 } },
-      textinfo: 'label+percent', textfont: { size: 11.5, color: '#0B172F' },
-      hovertemplate: '%{label}<br>\u00a3%{value:,.0f}<extra></extra>'
-    }], { margin: { l: 6, r: 6, t: 6, b: 6 } });
-    clickHandler(root.querySelector('#lv-rv-class'), 'ticket_class', null, 'revenue');
-
-    var w4 = where(['journey_route']);
-    var rt = rows('SELECT journey_route k, SUM(price) v FROM v WHERE ' + w4.sql + ' GROUP BY 1 ORDER BY v DESC LIMIT 10', w4.args);
-    rt.reverse();
-    plot(root.querySelector('#lv-rv-route'), [{
-      type: 'bar', orientation: 'h', x: rt.map(function (x) { return x.v; }),
-      y: rt.map(function (x) { return String(x.k).replace(' -> ', ' \u2192 '); }),
-      customdata: rt.map(function (x) { return [x.k]; }),
-      marker: { color: C.sky }, hovertemplate: '%{y}<br>\u00a3%{x:,.0f}<extra></extra>'
-    }], { margin: { l: 8, r: 14, t: 8, b: 8 }, xaxis: { tickprefix: '\u00a3', tickformat: ',.0f' } });
-    clickHandler(root.querySelector('#lv-rv-route'), 'journey_route', null, 'revenue');
+  function fit() {
+    if (!HOST) return;
+    var stage = HOST.querySelector('#lvstage'), canvas = HOST.querySelector('#lvcanvas');
+    var p = page();
+    var k = stage.clientWidth / p.w;
+    canvas.style.transform = 'scale(' + k + ')';
+    stage.style.height = Math.round(p.h * k) + 'px';
   }
 
-  function pageTickets(root) {
-    var m = measures();
-    var h = '<div class="lvrow">'
-      + card('Total Tickets', n0(m.n), 'COUNTROWS(Fact_Rides)')
-      + card('Avg Ticket Price', money(m.rev / m.n), 'Total Revenue / Total Rides')
-      + card('Online Share %', pct(m.onl / m.n), 'Online Rides / Total Rides')
-      + card('Railcard Usage %', pct(m.rlc / m.n), 'Railcard Rides / Total Rides')
-      + '</div>';
-    h += slicerHTML('ticket_type', 'Ticket Type');
-    h += '<div class="lvrow2">' + box('Tickets sold and average price by ticket type', 'click a column to filter', 'lv-tk-combo', 'wide') + '</div>';
-    h += '<div class="lvrow3">'
-      + box('Average ticket price by railcard type', 'click a bar to filter', 'lv-tk-rail')
-      + box('Total rides by departure hour', 'click a bar to filter', 'lv-tk-hour')
-      + box('Total rides by purchase type', 'click a slice to filter', 'lv-tk-purchase')
-      + '</div>';
-    root.innerHTML = h;
-    wireSlicers(root, 'tickets');
-
-    var w = where(['ticket_type']);
-    var tt = rows('SELECT ticket_type k, COUNT(*) n, AVG(price) a FROM v WHERE ' + w.sql + ' GROUP BY 1 ORDER BY n DESC', w.args);
-    plot(root.querySelector('#lv-tk-combo'), [
-      { type: 'bar', name: 'Total Rides', x: tt.map(function (x) { return x.k; }), y: tt.map(function (x) { return x.n; }),
-        customdata: tt.map(function (x) { return [x.k]; }), marker: { color: C.orange },
-        hovertemplate: '%{x}<br>Total Rides %{y:,}<extra></extra>' },
-      { type: 'scatter', mode: 'lines+markers', name: 'Avg Ticket Price', x: tt.map(function (x) { return x.k; }),
-        y: tt.map(function (x) { return x.a; }), yaxis: 'y2', line: { color: C.sky, width: 2 },
-        marker: { size: 8, color: C.sky }, hovertemplate: '%{x}<br>Avg Ticket Price \u00a3%{y:,.2f}<extra></extra>' }
-    ], {
-      showlegend: true, legend: { orientation: 'h', y: 1.14, x: 0, font: { size: 10.5, color: '#9FB4CE' } },
-      margin: { l: 8, r: 42, t: 26, b: 8 },
-      yaxis: { title: { text: 'Total Rides', font: { size: 10 } }, tickformat: ',.0f' },
-      yaxis2: { overlaying: 'y', side: 'right', showgrid: false, tickprefix: '\u00a3', tickformat: ',.0f', tickfont: { size: 10.5 }, automargin: true }
-    });
-    clickHandler(root.querySelector('#lv-tk-combo'), 'ticket_type', null, 'tickets');
-
-    var w2 = where(['railcard']);
-    var rc = rows('SELECT railcard k, AVG(price) a, COUNT(*) n FROM v WHERE ' + w2.sql + ' GROUP BY 1 ORDER BY a DESC', w2.args);
-    rc.reverse();
-    plot(root.querySelector('#lv-tk-rail'), [{
-      type: 'bar', orientation: 'h', x: rc.map(function (x) { return x.a; }), y: rc.map(function (x) { return x.k; }),
-      customdata: rc.map(function (x) { return [x.k]; }), marker: { color: C.violet },
-      hovertemplate: '%{y}<br>Avg Ticket Price \u00a3%{x:,.2f}<extra></extra>'
-    }], { xaxis: { tickprefix: '\u00a3', tickformat: ',.0f' } });
-    clickHandler(root.querySelector('#lv-tk-rail'), 'railcard', null, 'tickets');
-
-    var w3 = where(['dep_hour']);
-    var hr = rows('SELECT dep_hour k, COUNT(*) n FROM v WHERE ' + w3.sql + ' GROUP BY 1 ORDER BY n DESC', w3.args);
-    plot(root.querySelector('#lv-tk-hour'), [{
-      type: 'bar', x: hr.map(function (x) { return String(x.k); }), y: hr.map(function (x) { return x.n; }),
-      customdata: hr.map(function (x) { return [x.k]; }), marker: { color: C.teal },
-      hovertemplate: '%{x}:00<br>Total Rides %{y:,}<extra></extra>'
-    }], { xaxis: { type: 'category', title: { text: 'Departure hour', font: { size: 10 } }, tickfont: { size: 9.5 } }, yaxis: { tickformat: ',.0f' } });
-    clickHandler(root.querySelector('#lv-tk-hour'), 'dep_hour', null, 'tickets');
-
-    var w4 = where(['purchase_type']);
-    var pt = rows('SELECT purchase_type k, COUNT(*) n FROM v WHERE ' + w4.sql + ' GROUP BY 1 ORDER BY n DESC', w4.args);
-    plot(root.querySelector('#lv-tk-purchase'), [{
-      type: 'pie', hole: .55, labels: pt.map(function (x) { return x.k; }), values: pt.map(function (x) { return x.n; }),
-      customdata: pt.map(function (x) { return [x.k]; }),
-      marker: { colors: [C.orange, C.sky], line: { color: '#0B172F', width: 2 } },
-      textinfo: 'label+percent', textfont: { size: 11.5, color: '#0B172F' },
-      hovertemplate: '%{label}<br>Total Rides %{value:,}<extra></extra>'
-    }], { margin: { l: 6, r: 6, t: 6, b: 6 } });
-    clickHandler(root.querySelector('#lv-tk-purchase'), 'purchase_type', null, 'tickets');
+  function box(v) {
+    var d = document.createElement('div');
+    d.className = 'lvvis';
+    d.style.left = v.x + 'px';
+    d.style.top = v.y + 'px';
+    d.style.width = v.w + 'px';
+    d.style.height = v.h + 'px';
+    d.style.zIndex = String(v.z || 1);
+    return d;
   }
 
-  function pagePerformance(root) {
-    var m = measures();
-    var h = '<div class="lvrow">'
-      + card('On Time %', pct(m.ontime / m.n), 'On Time Rides / Total Rides')
-      + card('Cancelled %', pct(m.cx / m.n), 'Cancelled Rides / Total Rides')
-      + card('Delayed %', pct(m.dl / m.n), 'Delayed Rides / Total Rides')
-      + card('Refund Rate (disrupted)', pct(m.rfd / (m.disrupted || 1)), 'refunds on delayed + cancelled / disrupted')
-      + '</div>';
-    h += slicerHTML('reason_for_delay', 'Reason for Delay') + slicerHTML('month_name', 'Month');
-    h += '<div class="lvrow2">' + box('Delayed %, Cancelled % and On Time % by month', 'click a month to filter', 'lv-pf-month', 'wide') + '</div>';
-    h += '<div class="lvrow3">'
-      + box('Monthly journey status breakdown', 'click a slice to filter', 'lv-pf-status')
-      + box('Refund rate: cancelled vs. delayed rides', 'click a bar to filter', 'lv-pf-refund')
-      + box('Disruptions by reason: delayed vs. cancelled', 'click a bar to filter', 'lv-pf-reason')
-      + '</div>';
-    h += '<div class="lvrow2">' + box('Disruption rate across top routes', 'click a bar to filter', 'lv-pf-route', 'wide') + '</div>';
-    h += '<div class="lvrow2">' + box('Delayed rides by duration range', 'click a bar to filter', 'lv-pf-bucket', 'wide') + '</div>';
-    root.innerHTML = h;
-    wireSlicers(root, 'performance');
-
-    var w = where(['month_name']);
-    var mo = rows('SELECT month_name k, month_no o, COUNT(*) n,' +
-      ' SUM(CASE WHEN journey_status = \'On Time\' THEN 1 ELSE 0 END) ot,' +
-      ' SUM(is_delayed) dl, SUM(is_cancelled) cx' +
-      ' FROM v WHERE ' + w.sql + ' GROUP BY 1,2 ORDER BY (1.0 * SUM(is_delayed) / COUNT(*)) DESC', w.args);
-    plot(root.querySelector('#lv-pf-month'), [
-      { type: 'bar', name: 'Delayed %', x: mo.map(function (x) { return x.k; }), y: mo.map(function (x) { return x.dl / x.n; }),
-        customdata: mo.map(function (x) { return [x.k]; }), marker: { color: C.orange },
-        hovertemplate: '%{x}<br>Delayed %{y:.2%}<extra></extra>' },
-      { type: 'bar', name: 'Cancelled %', x: mo.map(function (x) { return x.k; }), y: mo.map(function (x) { return x.cx / x.n; }),
-        marker: { color: C.violet }, hovertemplate: '%{x}<br>Cancelled %{y:.2%}<extra></extra>' },
-      { type: 'bar', name: 'On Time %', x: mo.map(function (x) { return x.k; }), y: mo.map(function (x) { return x.ot / x.n; }),
-        marker: { color: C.teal }, hovertemplate: '%{x}<br>On Time %{y:.2%}<extra></extra>' }
-    ], {
-      barmode: 'stack', showlegend: true, legend: { orientation: 'h', y: 1.14, x: 0, font: { size: 10.5, color: '#9FB4CE' } },
-      margin: { l: 8, r: 8, t: 26, b: 8 }, yaxis: { tickformat: '.0%' }
-    });
-    clickHandler(root.querySelector('#lv-pf-month'), 'month_name', null, 'performance');
-
-    var w2 = where(['journey_status']);
-    var st = rows('SELECT journey_status k, COUNT(*) n FROM v WHERE ' + w2.sql + ' GROUP BY 1 ORDER BY n DESC', w2.args);
-    plot(root.querySelector('#lv-pf-status'), [{
-      type: 'pie', hole: .55, labels: st.map(function (x) { return x.k; }), values: st.map(function (x) { return x.n; }),
-      customdata: st.map(function (x) { return [x.k]; }),
-      marker: { colors: [C.teal, C.orange, C.violet], line: { color: '#0B172F', width: 2 } },
-      textinfo: 'label+percent', textfont: { size: 11.5, color: '#0B172F' },
-      hovertemplate: '%{label}<br>Total Rides %{value:,}<extra></extra>'
-    }], { margin: { l: 6, r: 6, t: 6, b: 6 } });
-    clickHandler(root.querySelector('#lv-pf-status'), 'journey_status', null, 'performance');
-
-    var w2b = where(['journey_status']);
-    var rr = rows('SELECT journey_status k, COUNT(*) n,' +
-      ' SUM(CASE WHEN refund_request = \'Yes\' THEN 1 ELSE 0 END) rf FROM v WHERE ' + w2b.sql +
-      ' GROUP BY 1 ORDER BY 1', w2b.args);
-    plot(root.querySelector('#lv-pf-refund'), [{
-      type: 'bar', x: rr.map(function (x) { return x.k; }), y: rr.map(function (x) { return x.rf / x.n; }),
-      customdata: rr.map(function (x) { return [x.k]; }), marker: { color: C.sky },
-      hovertemplate: '%{x}<br>Refund Rate %{y:.2%}<extra></extra>'
-    }], { yaxis: { tickformat: '.0%' } });
-    clickHandler(root.querySelector('#lv-pf-refund'), 'journey_status', null, 'performance');
-
-    var w3 = where(['reason_for_delay']);
-    var rs = rows('SELECT reason_for_delay k, SUM(is_delayed) dl, SUM(is_cancelled) cx FROM v WHERE ' + w3.sql +
-      ' GROUP BY 1 ORDER BY SUM(is_delayed) DESC', w3.args);
-    rs.reverse();
-    plot(root.querySelector('#lv-pf-reason'), [
-      { type: 'bar', orientation: 'h', name: 'Delayed Rides', x: rs.map(function (x) { return x.dl; }), y: rs.map(function (x) { return x.k; }),
-        customdata: rs.map(function (x) { return [x.k]; }), marker: { color: C.orange },
-        hovertemplate: '%{y}<br>Delayed Rides %{x:,}<extra></extra>' },
-      { type: 'bar', orientation: 'h', name: 'Cancelled Rides', x: rs.map(function (x) { return x.cx; }), y: rs.map(function (x) { return x.k; }),
-        marker: { color: C.violet }, hovertemplate: '%{y}<br>Cancelled Rides %{x:,}<extra></extra>' }
-    ], {
-      barmode: 'group', showlegend: true, legend: { orientation: 'h', y: 1.14, x: 0, font: { size: 10.5, color: '#9FB4CE' } },
-      margin: { l: 8, r: 8, t: 26, b: 8 }, xaxis: { tickformat: ',.0f' }
-    });
-    clickHandler(root.querySelector('#lv-pf-reason'), 'reason_for_delay', null, 'performance');
-
-    var w4 = where(['route_short']);
-    var rt = rows('SELECT route_short k, COUNT(*) n, SUM(is_delayed) + SUM(is_cancelled) d FROM v WHERE ' + w4.sql +
-      ' GROUP BY 1 ORDER BY (1.0 * (SUM(is_delayed) + SUM(is_cancelled)) / COUNT(*)) DESC LIMIT 6', w4.args);
-    rt.reverse();
-    plot(root.querySelector('#lv-pf-route'), [{
-      type: 'bar', orientation: 'h', x: rt.map(function (x) { return x.d / x.n; }), y: rt.map(function (x) { return x.k; }),
-      customdata: rt.map(function (x) { return [x.k]; }), marker: { color: C.amber },
-      hovertemplate: '%{y}<br>Disrupted %{x:.2%}<extra></extra>'
-    }], { xaxis: { tickformat: '.0%' } });
-    clickHandler(root.querySelector('#lv-pf-route'), 'route_short', null, 'performance');
-
-    var w5 = where(['delay_bucket']);
-    var bk = rows('SELECT delay_bucket k, COUNT(*) n FROM v WHERE ' + w5.sql +
-      ' AND journey_status = \'Delayed\' AND delay_minutes > 0 GROUP BY 1 ORDER BY n DESC', w5.args);
-    plot(root.querySelector('#lv-pf-bucket'), [{
-      type: 'bar', x: bk.map(function (x) { return x.k; }), y: bk.map(function (x) { return x.n; }),
-      customdata: bk.map(function (x) { return [x.k]; }), marker: { color: C.orange },
-      hovertemplate: '%{x}<br>Delay Bucket Rides %{y:,}<extra></extra>'
-    }], { yaxis: { tickformat: ',.0f' } });
-    clickHandler(root.querySelector('#lv-pf-bucket'), 'delay_bucket', null, 'performance');
+  function chrome(d, v) {
+    if (v.bg) d.style.background = v.bg;
+    if (v.bd) d.style.border = (v.bw || 1) + 'px solid ' + v.bd;
+    if (v.br) d.style.borderRadius = v.br + 'px';
+    if (v.bg || v.bd) d.style.overflow = 'hidden';
   }
 
-  /* ---------- slicers ---------- */
-  function slicerHTML(dim, label) {
-    var vals = rows('SELECT DISTINCT ' + DIM[dim] + ' k FROM v WHERE ' + DIM[dim] + ' IS NOT NULL ORDER BY 1').map(function (x) { return x.k; });
-    if (dim === 'month_name') {
-      vals = rows('SELECT month_name k, MIN(month_no) o FROM v GROUP BY 1 ORDER BY o').map(function (x) { return x.k; });
+  function head(d, v, padL) {
+    if (v.title) {
+      var t = document.createElement('div');
+      t.className = 'lvtitle';
+      t.style.color = v.titleColor || '#fff';
+      t.style.fontSize = Math.round(px(v.titleSize, 13) * 0.72) + 'px';
+      t.style.whiteSpace = 'nowrap';
+      t.style.fontWeight = v.titleBold ? '700' : '400';
+      t.style.textAlign = v.titleAlign || 'left';
+      t.style.padding = '8px ' + (padL || 12) + 'px 0';
+      t.textContent = titleText(v);
+      d.appendChild(t);
     }
-    var on = S.filters[dim];
-    return '<div class="lvsl" data-dim="' + dim + '"><span class="lvsl-h">' + esc(label) + '</span>'
-      + vals.map(function (v) {
-        return '<button class="lvsl-b' + (on === v ? ' on' : '') + '" type="button" data-v="' + esc(v) + '">' + esc(v) + '</button>';
-      }).join('')
-      + (on ? '<button class="lvsl-x" type="button" data-clear="1">clear</button>' : '')
-      + '</div>';
+    if (v.sub) {
+      var s = document.createElement('div');
+      s.className = 'lvsub';
+      s.style.color = v.subColor;
+      s.style.fontSize = Math.round(px(v.subSize, 11) * 0.78) + 'px';
+      s.style.whiteSpace = 'nowrap';
+      s.style.fontWeight = v.subBold ? '700' : '400';
+      s.style.padding = '2px ' + (padL || 12) + 'px 0';
+      s.textContent = v.sub;
+      d.appendChild(s);
+    }
   }
-  function wireSlicers(root, page) {
-    root.querySelectorAll('.lvsl').forEach(function (box) {
-      box.addEventListener('click', function (e) {
-        var b = e.target.closest('button');
-        if (!b) return;
-        var dim = box.getAttribute('data-dim');
-        if (b.hasAttribute('data-clear')) delete S.filters[dim];
-        else {
-          var v = b.getAttribute('data-v');
-          if (S.filters[dim] === v) delete S.filters[dim];
-          else S.filters[dim] = v;
-        }
-        S.highlight = null;
-        render(page);
+
+  function titleText(v) {
+    if (!v.title) return '';
+    if (v.title.text) return v.title.text;
+    if (v.title.measure) return dynamicTitle(v.title.measure, v);
+    return '';
+  }
+
+  /* titles that the file builds from a measure */
+  function dynamicTitle(name, v) {
+    try {
+      if (name === 'Top Routes Title') {
+        var w = where(['journey_route']);
+        var r = rows('SELECT journey_route k, SUM(price) v FROM v WHERE ' + w.sql +
+          ' GROUP BY 1 ORDER BY v DESC LIMIT 1', w.args)[0];
+        var tot = rows('SELECT SUM(price) s FROM v WHERE ' + where().sql, where().args)[0].s;
+        return 'Top 10 routes | ' + String(r.k).replace(' -> ', ' \u2192 ') + ' alone brings ' +
+          (100 * r.v / tot).toFixed(1) + '%';
+      }
+      if (name === 'Daily Revenue Title') {
+        var w2 = where(['day_name']);
+        var best = rows('SELECT day_name k, SUM(price) * 1.0 / COUNT(DISTINCT jdate) a FROM v WHERE ' + w2.sql +
+          ' GROUP BY 1 ORDER BY a DESC LIMIT 2', w2.args);
+        var names = best.map(function (x) { return String(x.k).slice(0, 3); });
+        return 'Daily Revenue Analysis: Pinpointing Top-Earning Days of the Week (' + names.join(' & ') + ')';
+      }
+      if (name === 'Title Hours') {
+        var w3 = where(['dep_hour']);
+        var top = rows('SELECT dep_hour k, COUNT(*) n FROM v WHERE ' + w3.sql + ' GROUP BY 1 ORDER BY n DESC LIMIT 1', w3.args)[0];
+        return 'Peak hour: ' + String(top.k).padStart(2, '0') + ':00 with ' + top.n.toLocaleString('en-GB') +
+          ' tickets | rush hours at 06\u201308 and 16\u201318';
+      }
+      if (name === 'Title Ticket Type') {
+        var w4 = where(['ticket_type']);
+        var tt = rows('SELECT ticket_type k, COUNT(*) n, SUM(price) s FROM v WHERE ' + w4.sql + ' GROUP BY 1 ORDER BY n DESC LIMIT 1', w4.args)[0];
+        var tot2 = rows('SELECT COUNT(*) n, SUM(price) s FROM v WHERE ' + where().sql, where().args)[0];
+        return 'Tickets sold and average price by ticket type';
+      }
+    } catch (e) { }
+    return '';
+  }
+
+  function drawVisual(v, p) {
+    var d = box(v);
+    var t = v.t;
+    if (t === 'image') {
+      if (v.res) {
+        var img = document.createElement('img');
+        img.src = v.res;
+        img.style.width = '100%';
+        img.style.height = '100%';
+        img.style.objectFit = (v.scaling === 'Fill') ? 'fill' : 'contain';
+        img.style.display = 'block';
+        d.appendChild(img);
+      }
+      return d;
+    }
+    if (t === 'textbox') {
+      var wrap = document.createElement('div');
+      wrap.className = 'lvtxt';
+      (v.paras || []).forEach(function (line) {
+        var el = document.createElement('div');
+        if (!line.length) { el.innerHTML = '&nbsp;'; wrap.appendChild(el); return; }
+        var lineMax = line.reduce(function (a, r) { return Math.max(a, Number(r.size) || 0); }, 0);
+        el.style.fontSize = Math.round(lineMax * 0.773) + 'px';
+        el.style.lineHeight = '1.22';
+        line.forEach(function (r) {
+          var sp = document.createElement('span');
+          sp.textContent = r.v;
+          sp.style.fontSize = Math.round((Number(r.size) || lineMax) * 0.773) + 'px';
+          sp.style.color = r.color || '#fff';
+          sp.style.fontWeight = r.bold ? '700' : '400';
+          el.appendChild(sp);
+        });
+        wrap.appendChild(el);
+      });
+      d.appendChild(wrap);
+      return d;
+    }
+    if (t === 'actionButton') {
+      d.className = 'lvvis lvbtn';
+      d.style.background = v.fill || '#12294A';
+      d.style.border = (v.lw || 2) + 'px solid ' + (v.line || '#1F4E8C');
+      d.style.borderRadius = '8px';
+      d.style.color = v.tcolor || '#fff';
+      d.style.fontSize = px(v.fs, 18) + 'px';
+      d.style.fontWeight = v.bold ? '700' : '400';
+      d.textContent = v.label || '';
+      var target = (v.label || '').trim();
+      if (target === page().name) {
+        d.style.background = '#F2B134';
+        d.style.borderColor = '#F2B134';
+        d.style.color = '#0B172F';
+      }
+      if (target) {
+        d.setAttribute('role', 'button');
+        d.addEventListener('click', function () {
+          for (var i = 0; i < LIVE.pages.length; i++) {
+            if (LIVE.pages[i].name === target) { PAGE = i; S.filters = {}; render(); fit(); return; }
+          }
+        });
+      }
+      return d;
+    }
+    if (t === 'shape') {
+      if (v.shape === 'line') {
+        var ln = document.createElement('div');
+        ln.style.position = 'absolute';
+        ln.style.left = '0';
+        ln.style.right = '0';
+        ln.style.top = '50%';
+        ln.style.height = (v.lw || 2) + 'px';
+        ln.style.background = v.fill || v.line || '#F2B134';
+        d.appendChild(ln);
+      } else {
+        d.style.background = v.fill || 'transparent';
+        if (v.line) d.style.border = (v.lw || 1) + 'px solid ' + v.line;
+      }
+      return d;
+    }
+    if (t === 'cardVisual') {
+      d.style.background = v.bg || '#1F4E8C';
+      d.style.borderRadius = (v.br || 12) + 'px';
+      var inner = document.createElement('div');
+      inner.className = 'lvcard-in';
+      inner.style.background = v.fill || '#12294A';
+      inner.style.borderRadius = Math.max(0, (v.br || 12) - 2) + 'px';
+      var padL = cardPad(v, p);
+      var lab = document.createElement('div');
+      lab.textContent = v.measure || '';
+      lab.style.color = v.labelColor || '#A9C4E8';
+      lab.style.fontSize = Math.round(px(v.labelSize, 14) * 0.85) + 'px';
+      lab.style.fontWeight = v.labelBold ? '700' : '400';
+      var val = document.createElement('div');
+      var m = M[v.measure];
+      var mv = measureValue(v.measure);
+      val.textContent = m ? fmt(m.kind, mv) : '\u2014';
+      val.style.color = (v.valueColor && v.valueColor.toUpperCase() !== '#118DFF') ? v.valueColor : '#FFFFFF';
+      val.style.fontSize = Math.round(px(v.valueSize, 26) * 0.85) + 'px';
+      val.style.fontWeight = v.valueBold === false ? '400' : '700';
+      inner.style.paddingLeft = padL + 'px';
+      inner.appendChild(lab);
+      inner.appendChild(val);
+      d.appendChild(inner);
+      return d;
+    }
+    if (t === 'slicer') {
+      var key = 'Fact_Rides.' + v.field;
+      var vals = rows('SELECT DISTINCT ' + COL[key] + ' k FROM v WHERE ' + COL[key] + " IS NOT NULL ORDER BY 1")
+        .map(function (x) { return x.k; });
+      var sel = document.createElement('select');
+      sel.className = 'lvsel';
+      sel.style.border = '2px solid ' + (v.bd || v.line || '#1F4E8C');
+      sel.style.borderRadius = (v.br || 20) + 'px';
+      sel.style.color = v.itemsColor || '#EAF1FA';
+      sel.style.fontSize = px(v.itemsSize, 15) + 'px';
+      sel.innerHTML = '<option value="">All</option>' + vals.map(function (x) {
+        return '<option value="' + attr(x) + '">' + esc(x) + '</option>';
+      }).join('');
+      if (filterActive(key)) sel.value = S.filters[key][0];
+      sel.addEventListener('change', function () {
+        if (sel.value) S.filters[key] = [sel.value]; else delete S.filters[key];
+        render();
+      });
+      d.style.display = 'flex';
+      d.style.alignItems = 'center';
+      var caret = document.createElement('span');
+      caret.textContent = '\u25be';
+      caret.style.cssText = 'position:absolute;right:18px;top:50%;transform:translateY(-50%);pointer-events:none;font-size:14px;color:' + (v.itemsColor || '#A9C4E8');
+      d.style.position = 'absolute';
+      d.appendChild(sel);
+      d.appendChild(caret);
+      return d;
+    }
+    if (t === 'tableEx') { drawTable(d, v); return d; }
+    // charts
+    chrome(d, v);
+    head(d, v, 14);
+    var plot = document.createElement('div');
+    plot.className = 'lvplot';
+    plot.style.top = ((v.title ? Math.round(px(v.titleSize, 13) * 0.72) + 12 : 0) +
+      (v.sub ? Math.round(px(v.subSize, 11) * 0.78) + 8 : 0) + 12) + 'px';
+    d.appendChild(plot);
+    try { drawChart(plot, v); } catch (e) {
+      plot.innerHTML = '<div class="lvnote bad">could not draw: ' + esc(e.message) + '</div>';
+    }
+    return d;
+  }
+
+  function drawTable(d, v) {
+    chrome(d, v);
+    var rowsHtml = '';
+    (v.roles.Values || []).forEach(function (f) {
+      var m = M[f.f];
+      var val = measureValue(f.f);
+      rowsHtml += '<tr><td>' + esc(f.f) + '</td><td>' + (m ? fmt(m.kind, val) : '\u2014') + '</td></tr>';
+    });
+    var onlyVals = !(v.roles.Rows || []).length && !(v.roles.Columns || []).length && (v.roles.Values || []).length > 1;
+    if (onlyVals) {
+      d.innerHTML = '<div class="lvsnap">' + (v.roles.Values || []).map(function (f) {
+        var m = M[f.f];
+        var val = measureValue(f.f);
+        return '<div class="lvsnap-c"><div class="lvsnap-l">' + esc(f.f) + '</div>' +
+          '<div class="lvsnap-v">' + (m ? fmt(m.kind, val) : '\u2014') + '</div></div>';
+      }).join('') + '</div>';
+    } else {
+      d.innerHTML = '<div class="lvtblwrap"><table class="lvtbl"><tbody>' + rowsHtml + '</tbody></table></div>';
+    }
+    if (v.title) {
+      var h = document.createElement('div');
+      h.className = 'lvtbl-h';
+      h.style.color = v.titleColor || '#fff';
+      h.style.fontSize = (v.titleSize || 12) + 'px';
+      h.textContent = titleText(v);
+      d.insertBefore(h, d.firstChild);
+    }
+  }
+
+  function cardPad(v, p) {
+    // text starts to the right of the icon image the page places inside the card
+    var best = 14;
+    p.visuals.forEach(function (o) {
+      if (o.t !== 'image') return;
+      if (o.x >= v.x && o.x < v.x + v.w && o.y >= v.y && o.y < v.y + v.h && o.w < v.w * 0.5) {
+        best = Math.max(best, Math.round(o.x + o.w - v.x + 14));
+      }
+    });
+    return best;
+  }
+
+  function measureValue(name) {
+    var m = M[name];
+    if (!m) return null;
+    var w = where();
+    var sql = 'SELECT ' + m.sql + ' v FROM v WHERE ' + w.sql + (m.extra ? ' AND ' + m.extra : '');
+    var r = rows(sql, w.args);
+    return r.length ? r[0].v : null;
+  }
+
+  /* ---------- charts ---------- */
+  var PLOTBASE = {
+    paper_bgcolor: 'rgba(0,0,0,0)', plot_bgcolor: 'rgba(0,0,0,0)',
+    font: { color: '#C9D6E8', family: '"Segoe UI", system-ui, sans-serif', size: 12 },
+    hoverlabel: { bgcolor: '#12294A', bordercolor: '#1F4E8C', font: { color: '#EAF1FA' } },
+    margin: { l: 44, r: 16, t: 8, b: 34 },
+    showlegend: false, barcornerradius: 0
+  };
+
+  function seriesColor(v, name, idx, fallback) {
+    var c = v.colors || {};
+    var byMeta = c['m:_Measures.' + name];
+    if (byMeta) return byMeta;
+    return fallback;
+  }
+
+  function catColor(v, value, fallback) {
+    var c = v.colors || {};
+    for (var k in c) {
+      if (k.indexOf('v:') === 0) {
+        var raw = k.slice(2);
+        var mm = raw.match(/'([^']*)'\s*\}?\s*\}?\s*$/);
+        var val = mm ? mm[1] : raw.replace(/^.*Value':\s*/, '').replace(/['"}]/g, '');
+        if (String(val) === String(value)) return c[k];
+      }
+    }
+    return fallback;
+  }
+
+  function drawChart(plot, v) {
+    var kind0 = ({ donutChart: 'pie', clusteredColumnChart: 'bar', columnChart: 'bar', clusteredBarChart: 'bar', barChart: 'bar', lineChart: 'line', lineClusteredColumnComboChart: 'combo' })[v.t] || 'bar';
+    var cat = (v.roles.Category || [])[0];
+    var catCol = COL[cat.t + '.' + cat.f];
+    var ys = (v.roles.Y || []).filter(function (f) { return f.k === 'm'; }).map(function (f) { return f.f; });
+    var y2s = (v.roles.Y2 || []).filter(function (f) { return f.k === 'm'; }).map(function (f) { return f.f; });
+    var w = where([catCol]);
+    if (v.t === 'lineChart' && ys.indexOf('Revenue 7D Avg') >= 0) { drawRevenueLine(plot, v, catCol, w); return; }
+    var order = sortSQL(v, ys[0] || 'Total Rides', catCol);
+    var extra = (ys[0] && M[ys[0]] && M[ys[0]].extra) ? ' AND ' + M[ys[0]].extra : '';
+    var sel = 'SELECT ' + catCol + ' k, ' + ys.concat(y2s).map(function (n) { return M[n].sql + ' AS "' + n + '"'; }).join(', ') +
+      ' FROM v WHERE ' + w.sql + extra + ' GROUP BY 1 ' + order;
+    var useTop = v.topN && (ys.indexOf(v.topN.by) >= 0 || y2s.indexOf(v.topN.by) >= 0);
+    if (useTop) sel += ' LIMIT ' + v.topN.n;
+    var data = rows(sel, w.args);
+    if (catCol === 'day_name' || catCol === 'month_name') data = data.map(function (r) { var o = {}; for (var k in r) o[k] = r[k]; o.k = String(r.k).slice(0, 3); return o; });
+    if ((v.t === 'clusteredBarChart' || v.t === 'barChart') && (v.sort && v.sort.dir) === 'Descending') data = data.slice().reverse();
+
+    if (kind0 !== 'line' && kind0 !== 'pie') data = data.filter(function (r) { return (Number(r[ys[0]]) || 0) !== 0; });
+    var types = { donutChart: 'pie', clusteredColumnChart: 'bar', columnChart: 'bar', clusteredBarChart: 'bar', barChart: 'bar', lineChart: 'line', lineClusteredColumnComboChart: 'combo' };
+    var kind = types[v.t] || 'bar';
+    if (kind === 'pie') data = data.filter(function (r) { return (Number(r[ys[0]]) || 0) !== 0; });
+    var labels = { displayModeBar: false, responsive: true };
+    var traces = [], layout = JSON.parse(JSON.stringify(PLOTBASE));
+
+    var horiz = (v.t === 'clusteredBarChart' || v.t === 'barChart');
+    layout.xaxis = { color: v.catColor, tickfont: { size: cl(v.catSize, 12, 17), color: v.catColor }, linecolor: 'rgba(255,255,255,.18)', gridcolor: 'rgba(255,255,255,0)', zeroline: false, automargin: true };
+    layout.yaxis = { color: v.valColor, tickfont: { size: cl(v.valSize, 11, 13), color: v.valColor }, gridcolor: 'rgba(255,255,255,.10)', zeroline: false, automargin: true };
+    if (off(v.valShow)) {
+      var va = horiz ? layout.xaxis : layout.yaxis;
+      va.showticklabels = false; va.showgrid = false; va.showline = false;
+    }
+    if (!off(v.legendShow)) {
+      layout.showlegend = true;
+      layout.legend = { orientation: 'h', x: 0, y: 1.14, font: { size: cl(v.legendSize, 12, 14), color: v.legendColor }, bgcolor: 'rgba(0,0,0,0)' };
+    }
+
+    if (traces.length < 2 && kind !== 'pie') { layout.showlegend = false; }
+    if (kind === 'pie') {
+      var vals = data.map(function (r) { return r[ys[0]]; });
+      var colors = data.map(function (r, i) { return catColor(v, r.k, i === 0 ? (v.fillDefault || '#40BBED') : ['#40BBED', '#1F6FBF', '#F2B134', '#34C77B', '#FF5A6A'][i % 5]); });
+      traces.push({
+        type: 'pie', hole: 0.62, domain: { x: [0.13, 0.60], y: [0.05, 0.95] }, labels: data.map(function (r) { return r.k; }), values: vals,
+        marker: { colors: colors, line: { color: '#12294A', width: 4 } },
+        textinfo: 'text', textposition: 'outside', sort: false,
+        text: data.map(function (r) { var vv = r[ys[0]] || 0; var tt = vals.reduce(function (a, b) { return a + (b || 0); }, 0);
+          return shortNum(vv) + ' (' + (100 * vv / (tt || 1)).toFixed(2) + '%)'; }),
+        textfont: { size: cl(v.labelSize, 13, 15), color: v.labelColor || '#EAF1FA' },
+        hovertemplate: '%{label}<br>' + esc(ys[0]) + ' %{value:,.0f}<extra></extra>'
+      });
+      layout.margin = { l: 4, r: 4, t: 4, b: 4 };
+      if (layout.showlegend) layout.legend = { orientation: 'v', x: 1, xanchor: 'right', y: 0.5, font: { size: cl(v.legendSize, 13, 14), color: v.legendColor },
+        title: { text: (cat.f || ''), font: { size: cl(v.legendSize, 13, 14), color: v.legendColor } } };
+      layout.annotations = [];
+      var tot = vals.reduce(function (a, b) { return a + (b || 0); }, 0);
+      var mm2 = M[ys[0]];
+      layout.annotations.push({
+        text: '<b>' + (mm2 && mm2.kind === 'money' ? fmt('money', tot) : shortNum(tot)) + '</b><br><span style="font-size:10px;color:#A9C4E8">' + esc(ys[0]) + '</span>',
+        showarrow: false, font: { size: 17, color: '#EAF1FA' }
+      });
+    } else if (kind === 'line') {
+      ys.forEach(function (n, i) {
+        traces.push({
+          type: 'scatter', mode: 'lines', name: n,
+          x: data.map(function (r) { return String(r.k).slice(0, 10); }),
+          y: data.map(function (r) { return r[n]; }),
+          line: { color: seriesColor(v, n, i, ['#40BBED', '#F2B134'][i % 2]), width: 2 },
+          customdata: data.map(function (r) { return [String(r.k).slice(0, 10)]; }),
+          hovertemplate: '%{x}<br>' + esc(n) + ' %{y:,.2f}<extra></extra>'
+        });
+      });
+    } else {
+      var horizontal = horiz;
+      var stacked = !!v.stacked;
+      var names = ys.concat(kind === 'combo' ? [] : []);
+      names.forEach(function (n, i) {
+        traces.push({
+          type: 'bar', name: n,
+          orientation: horizontal ? 'h' : 'v',
+          x: horizontal ? data.map(function (r) { return r[n]; }) : data.map(function (r) { return String(r.k); }),
+          y: horizontal ? data.map(function (r) { return String(r.k); }) : data.map(function (r) { return r[n]; }),
+          marker: {
+            color: data.map(function (r, j) {
+              return catColor(v, r.k, seriesColor(v, n, i, i === 0 ? (v.fillDefault || '#40BBED') : ['#40BBED', '#F2B134', '#FF5A6A', '#34C77B'][i % 4]));
+            }),
+            line: { width: 0 }
+          },
+          customdata: data.map(function (r) { return [String(r.k)]; }),
+          hovertemplate: '%{x}<br>' + esc(n) + ' %{y:,.2f}<extra></extra>'
+        });
+      });
+      if (v.labels) {
+        traces.forEach(function (t) {
+          if (t.type !== 'bar') return;
+          var kk = (M[t.name] && M[t.name].kind) || 'n';
+          var opt = { stacked: !!v.stacked, many: data.length > 12 };
+          t.text = t[horizontal ? 'x' : 'y'].map(function (val) { return labelFmt(val, kk, opt); });
+          t.textposition = 'outside';
+          t.textfont = { size: cl(v.labelSize, 12, 15), color: v.labelColor || '#FFFFFF', family: '"Segoe UI", system-ui, sans-serif' };
+          t.cliponaxis = false;
+        });
+      }
+      if (kind === 'combo' && y2s.length) {
+        y2s.forEach(function (n, i) {
+          traces.push({
+            type: 'scatter', mode: v.labels ? 'lines+markers+text' : 'lines+markers', name: n, yaxis: 'y2',
+            text: v.labels ? data.map(function (r) { return '\u00a3' + Number(r[n]).toFixed(1); }) : undefined,
+            textposition: 'top center', textfont: { size: cl(v.labelSize, 12, 14), color: v.labelColor || '#FFFFFF' },
+            x: data.map(function (r) { return String(r.k); }),
+            y: data.map(function (r) { return r[n]; }),
+            line: { color: seriesColor(v, n, i, '#40BBED'), width: 2 },
+            marker: { size: 7, color: seriesColor(v, n, i, '#40BBED') },
+            hovertemplate: '%{x}<br>' + esc(n) + ' %{y:,.2f}<extra></extra>'
+          });
+        });
+        layout.yaxis2 = { overlaying: 'y', side: 'right', showgrid: false, color: v.valColor, tickfont: { size: v.valSize || 11, color: v.valColor }, automargin: true };
+        layout.margin.r = 46;
+      }
+      if (v.labels && kind !== 'combo') {
+        var vax = horizontal ? layout.xaxis : layout.yaxis;
+        vax.showticklabels = false; vax.showgrid = false; vax.showline = false;
+      }
+      if (horizontal) {
+        var maxLen = data.reduce(function (a, r) { return Math.max(a, String(r.k).length); }, 0);
+        layout.margin.l = Math.min(Math.round(v.w * 0.40), 24 + Math.round(maxLen * px(v.catSize, 12) * 0.52));
+        layout.margin.r = Math.max(layout.margin.r, 96);
+        var mx = data.reduce(function (a, r) { var q = Math.max.apply(null, ys.map(function (n) { return Number(r[n]) || 0; })); return Math.max(a, q); }, 0);
+        if (mx > 0) layout.xaxis.range = [0, mx * 1.16];
+        if (off(v.valShow)) { layout.xaxis.showticklabels = false; layout.xaxis.showline = false; layout.xaxis.showgrid = false; }
+        layout.yaxis.type = 'category';
+        layout.yaxis.automargin = false;
+        layout.xaxis.automargin = false;
+        layout.xaxis.gridcolor = 'rgba(255,255,255,.10)';
+        layout.yaxis.gridcolor = 'rgba(255,255,255,0)';
+      } else {
+        layout.xaxis.type = 'category';
+      }
+      layout.barmode = stacked ? 'stack' : 'group';
+      layout.bargap = v.inner ? 0.25 : 0.3;
+    }
+
+    Plotly.react(plot, traces, layout, labels).then(function (gd) {
+      gd.removeAllListeners('plotly_click');
+      gd.on('plotly_click', function (ev) {
+        var pt = ev.points && ev.points[0];
+        if (!pt) return;
+        var val = pt.customdata;
+        while (val && typeof val === 'object' && val.length) val = val[0];
+        if (val === undefined || val === null) val = pt.label;
+        if (val === undefined || val === null) return;
+        toggle('Fact_Rides.' + cat.f, String(val));
       });
     });
   }
 
-  /* ---------- shell ---------- */
-  var HOST = null;
-
-  function render(pageKey) {
-    if (!HOST) return;
-    S.page = pageKey || S.page;
-    var root = HOST.querySelector('#lv-body');
-    if (!root) return;
-    var chips = Object.keys(S.filters).map(function (k) {
-      return '<span class="lvchip">' + esc(LABEL[k]) + ': <b>' + esc(S.filters[k]) + '</b>'
-        + '<button type="button" data-clr="' + k + '" aria-label="clear">\u00d7</button></span>';
-    }).join('');
-    HOST.querySelector('#lv-tabs').querySelectorAll('button').forEach(function (b) {
-      b.classList.toggle('on', b.getAttribute('data-page') === S.page);
+  function drawRevenueLine(plot, v, catCol, w) {
+    var data = rows('SELECT jdate d, SUM(price) v FROM v WHERE ' + w.sql + ' GROUP BY 1 ORDER BY 1', w.args);
+    var dates = data.map(function (x) { return String(x.d).slice(0, 10); });
+    var rev = data.map(function (x) { return x.v; });
+    var a7 = rev.map(function (_, i) {
+      var from = Math.max(0, i - 6), s = 0;
+      for (var k = from; k <= i; k++) s += rev[k];
+      return s / (i - from + 1);
     });
-    var bar = HOST.querySelector('#lv-filters');
-    bar.innerHTML = chips || '<span class="lvchip quiet">no filter: showing the whole table</span>';
-    bar.querySelectorAll('button[data-clr]').forEach(function (b) {
-      b.addEventListener('click', function () { delete S.filters[b.getAttribute('data-clr')]; S.highlight = null; render(); });
+    var traces = [
+      { type: 'scatter', mode: 'lines', name: 'Total Revenue', x: dates, y: rev,
+        line: { color: seriesColor(v, 'Total Revenue', 0, '#40BBED'), width: 2 },
+        customdata: dates.map(function (d) { return [d]; }),
+        hovertemplate: '%{x}<br>Total Revenue \u00a3%{y:,.0f}<extra></extra>' },
+      { type: 'scatter', mode: 'lines', name: 'Revenue 7D Avg', x: dates, y: a7,
+        line: { color: '#F2B134', width: 2, dash: 'dot' }, hovertemplate: '%{x}<br>7D Avg \u00a3%{y:,.0f}<extra></extra>' }
+    ];
+    var layout = JSON.parse(JSON.stringify(PLOTBASE));
+    layout.margin = { l: 44, r: 16, t: 10, b: 34 };
+    layout.xaxis = { type: 'date', color: v.catColor, tickfont: { size: px(v.catSize, 11), color: v.catColor }, gridcolor: 'rgba(255,255,255,0)',
+      zeroline: false, automargin: true, tickformat: '%b %Y', dtick: 'M1', hoverformat: '%d %b %Y' };
+    layout.yaxis = { color: v.valColor, tickfont: { size: px(v.valSize, 11), color: v.valColor }, gridcolor: 'rgba(255,255,255,.10)', zeroline: false, automargin: true, tickprefix: '\u00a3', tickformat: ',.0f' };
+    if (off(v.valShow)) { layout.yaxis.showticklabels = false; layout.yaxis.showgrid = false; }
+    layout.showlegend = true;
+    layout.legend = { orientation: 'h', x: 0, y: 1.16, font: { size: px(v.legendSize, 12), color: v.legendColor }, bgcolor: 'rgba(0,0,0,0)' };
+    Plotly.react(plot, traces, layout, { displayModeBar: false, responsive: true }).then(function (gd) {
+      gd.removeAllListeners('plotly_click');
+      gd.on('plotly_click', function (ev) {
+        var pt = ev.points && ev.points[0];
+        if (!pt) return;
+        var val = pt.customdata;
+        while (val && typeof val === 'object' && val.length) val = val[0];
+        if (val) toggle('Dim_Date.Date', String(val));
+      });
     });
-    if (S.page === 'overview') pageOverview(root);
-    else if (S.page === 'revenue') pageRevenue(root);
-    else if (S.page === 'tickets') pageTickets(root);
-    else pagePerformance(root);
   }
 
+  function shortNum(n) {
+    n = Number(n) || 0;
+    if (Math.abs(n) >= 1000) return (n / 1000).toFixed(Math.abs(n) >= 10000 ? 0 : 1) + 'K';
+    return String(Math.round(n * 10) / 10);
+  }
+  function labelFmt(val, kind, opt) {
+    var n = Number(val);
+    if (!isFinite(n)) return '';
+    opt = opt || {};
+    if (kind === 'pct0' || kind === 'pct1' || kind === 'pct2') {
+      return (n * 100).toFixed(opt.stacked ? 0 : 2) + '%';
+    }
+    if (kind === 'money' || kind === 'money1' || kind === 'money3') return '\u00a3' + shortNum(n);
+    return opt.many ? shortNum(n) : String(Math.round(n));
+  }
+
+  function sortSQL(v, measure, catCol) {
+    var by = (v.sort && v.sort.by) || measure;
+    var dir = (v.sort && v.sort.dir) === 'Ascending' ? 'ASC' : 'DESC';
+    if (catCol === 'jdate') return 'ORDER BY 1 ASC';
+    if (catCol === 'day_name') return 'ORDER BY ((day_of_week + 6) % 7) ASC';
+    if (by === 'month_no') return 'ORDER BY month_no ' + dir;
+    if (by === 'day_of_week') return 'ORDER BY day_of_week ' + dir;
+    if (M[by]) return 'ORDER BY ' + M[by].sql + ' ' + dir;
+    return 'ORDER BY 1 ' + dir;
+  }
+
+  /* ---------- build ---------- */
   function build(panel) {
     if (panel.dataset.built) return;
     panel.dataset.built = '1';
     HOST = panel;
-    panel.innerHTML = '<div class="lvwrap"><div class="lvnote">reading the warehouse in this browser\u2026</div></div>';
+    panel.innerHTML = '<div class="lvnote">reading the report layout and the warehouse\u2026</div>';
     boot().then(function () {
       panel.innerHTML =
-        '<div class="lvwrap">'
-        + '<div class="lvnote"><b>Live version, built by this site.</b> Not Power BI running here: these charts are drawn from the '
-        + 'site\'s own warehouse with the same measures the file defines. The four page pictures above are the file\'s own pages.</div>'
-        + '<div class="lv-tabs" id="lv-tabs">'
-        + PAGES.map(function (p, i) { return '<button type="button" data-page="' + p.key + '"' + (i === 0 ? ' class="on"' : '') + '>' + esc(p.name) + '</button>'; }).join('')
-        + '</div>'
-        + '<div class="lv-filters" id="lv-filters"></div>'
-        + '<div id="lv-body"></div>'
-        + '<div class="lvfoot">Click any bar, slice or point to filter the other visuals on the page. The same click again, or the \u00d7 on the chip, clears it. '
-        + 'Forecast has no charts in the file (text and buttons only), so it is not rebuilt here.</div>'
-        + '</div>';
-      panel.querySelectorAll('#lv-tabs button').forEach(function (b) {
-        b.addEventListener('click', function () { S.filters = {}; S.highlight = null; render(b.getAttribute('data-page')); });
-      });
-      render('overview');
-      if (window.Plotly && Plotly.Plots) { }
+        '<div class="lvhost">' +
+        '<div class="lvstage" id="lvstage"><div class="lvcanvas" id="lvcanvas"></div></div>' +
+        '<div class="lvfoot"><div class="lvchips" id="lvchips"></div>' +
+        '<div class="lvhonest">Live rebuild by this site from its own warehouse, laid out from the .pbix. ' +
+        'Not Power BI running here.</div></div>' +
+        '</div>';
+      render();
+      window.addEventListener('resize', fit);
     }).catch(function (e) {
-      panel.innerHTML = '<div class="lvwrap"><div class="lvnote bad">could not open the warehouse: ' + esc(e.message) + '</div></div>';
+      panel.innerHTML = '<div class="lvnote bad">could not open the report: ' + esc(e.message) + '</div>';
     });
   }
 
