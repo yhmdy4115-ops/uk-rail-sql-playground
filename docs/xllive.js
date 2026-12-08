@@ -119,6 +119,10 @@
         if (dash && dash.onChange) dash.onChange(syncBar);
       }
     } else if (window.UKRailSheets) {
+      /* a pivot sheet is taller than the frame: let the stylesheet size the scroll box
+         (an inline height left over from the dashboard sheet would override it and the
+         bottom of the table and the chart under it would be unreachable) */
+      host.style.height = '';
       window.UKRailSheets.render(name, host);
       /* the pivot sheets draw the workbook's own nav icons with paths relative to the
          bundle root; the site serves the bundle from a subfolder, so re-base them */
