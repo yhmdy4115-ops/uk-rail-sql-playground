@@ -616,3 +616,25 @@ a.dlink:hover, .dlink:hover { color:#FFB454; border-bottom-color:#FFB454; }
 .tblbar-row .tblbar{flex:1 1 auto}
 .tblbar-row .lvtop-note{flex:0 0 auto;margin:12px 0 0;line-height:30px}
 .tblbar-row .lvreset{flex:0 0 auto;margin-top:12px}
+
+/* ---- round of 3:45 PM: nav arrows, Excel tabs, folding rail, fullscreen fit ---- */
+.pagenav{display:flex;justify-content:flex-end;align-items:center;gap:10px;margin-top:14px}
+.xlbar-row{flex-wrap:nowrap;align-items:center;gap:10px;padding:8px 2px 2px;border-top:1px solid rgba(255,255,255,.07);margin-top:8px}
+.xlbar-row .tblbar{flex:1 1 auto;display:flex;flex-wrap:nowrap;gap:6px;overflow-x:auto;scrollbar-width:thin;padding-bottom:2px}
+.xlbar-row .tbl-pill{font-size:11px;padding:4px 9px;white-space:nowrap;border-radius:7px}
+.xlbar-row .lvtop-note{margin:0;line-height:1.2}
+.xlbar-row .lvreset{margin-top:0;padding:4px 11px;font-size:11px}
+#navtoggle{position:fixed;left:208px;top:14px;z-index:60;width:22px;height:38px;display:flex;align-items:center;justify-content:center;
+  border:1px solid rgba(120,150,190,.3);border-left:0;border-radius:0 8px 8px 0;background:rgba(10,21,42,.96);color:#9FB3CC;
+  font:inherit;font-size:13px;line-height:1;cursor:pointer;transition:left .18s ease}
+#navtoggle:hover{color:#F2C286;border-color:rgba(232,139,26,.5)}
+body.nav-off #navtoggle{left:0}
+.navbar{transition:transform .18s ease}
+body.nav-off .navbar{transform:translateX(-100%)}
+body.nav-off .app{margin-left:0}
+@media (max-width:899px){#navtoggle{display:none}}
+.dview:fullscreen .dview-stage{max-height:none;overflow:hidden;align-items:flex-start}
+.dview:fullscreen .dview-panel[data-panel="live"]{max-height:none;overflow:hidden}
+.dview:fullscreen .dview-cap{display:none}
+html:has(.dview:fullscreen){overflow:hidden}
+.dview:fullscreen{overflow:hidden}

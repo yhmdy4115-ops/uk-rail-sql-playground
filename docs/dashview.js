@@ -202,9 +202,15 @@
         if (document.fullscreenElement) document.exitFullscreen();
         else if (v.requestFullscreen) v.requestFullscreen();
         else if (v.webkitRequestFullscreen) v.webkitRequestFullscreen();
+        /* the live panels refit on resize; the fullscreen transition does not always
+           deliver fullscreenchange, so ask them to measure again once it has landed */
+        setTimeout(function () { window.dispatchEvent(new Event('resize')); }, 350);
+        setTimeout(function () { window.dispatchEvent(new Event('resize')); }, 900);
       }
     });
     img.addEventListener('load', applyZoom);
+    /* the image pages are gone, so the first tab (the Live view) is what opens */
+    show(0);
     v.addEventListener('keydown', function (e) {
       if (e.key === 'ArrowRight') { e.preventDefault(); v._nav(1); }
       if (e.key === 'ArrowLeft') { e.preventDefault(); v._nav(-1); }

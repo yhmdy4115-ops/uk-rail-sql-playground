@@ -373,3 +373,27 @@ window.__primeDocs = primeDocs;
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
   else init();
 })();
+
+/* the page rail folds away behind a small arrow so a full-screen dashboard has the
+   whole width; the same arrow brings it back */
+(function () {
+  'use strict';
+  function ready(fn) { if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', fn); else fn(); }
+  ready(function () {
+    var nav = document.querySelector('.navbar');
+    if (!nav) return;
+    var b = document.createElement('button');
+    b.id = 'navtoggle'; b.type = 'button';
+    b.innerHTML = '\u2039';
+    b.setAttribute('aria-label', 'hide the page rail');
+    b.title = 'hide the page rail';
+    b.addEventListener('click', function () {
+      var off = document.body.classList.toggle('nav-off');
+      b.innerHTML = off ? '\u203a' : '\u2039';
+      b.setAttribute('aria-label', off ? 'show the page rail' : 'hide the page rail');
+      b.title = off ? 'show the page rail' : 'hide the page rail';
+      window.dispatchEvent(new Event('resize'));
+    });
+    document.body.appendChild(b);
+  });
+})();

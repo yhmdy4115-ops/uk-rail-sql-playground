@@ -243,6 +243,13 @@
     var stage = HOST.querySelector('#lvstage'), canvas = HOST.querySelector('#lvcanvas');
     var p = page();
     var k = stage.clientWidth / p.w;
+    var fs = document.fullscreenElement;
+    if (fs && fs.classList && fs.classList.contains('dview')) {
+      /* fullscreen: the whole page has to fit the screen height, with no scrolling */
+      var foot = HOST.querySelector('.lvfoot');
+      var avail = window.innerHeight - stage.getBoundingClientRect().top - (foot ? foot.offsetHeight : 0) - 6;
+      if (avail > 120) k = Math.min(k, avail / p.h);
+    }
     canvas.style.transform = 'scale(' + k + ')';
     stage.style.height = Math.round(p.h * k) + 'px';
   }
@@ -839,6 +846,7 @@
       panel.querySelector('#lvreset').addEventListener('click', resetAll);
       render();
       window.addEventListener('resize', fit);
+      document.addEventListener('fullscreenchange', fit);
     }).catch(function (e) {
       panel.innerHTML = '<div class="lvnote bad">could not open the report: ' + esc(e.message) + '</div>';
     });

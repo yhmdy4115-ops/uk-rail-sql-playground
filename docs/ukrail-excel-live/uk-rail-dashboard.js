@@ -401,6 +401,11 @@
       if (opts.fit === false) { scaler.style.transform = 'none'; viewport.style.height = H + 'px'; return; }
       var avail = viewport.clientWidth || W;
       var k = avail / W;
+      var fs = document.fullscreenElement;
+      if (fs && fs.classList && fs.classList.contains('dview')) {
+        var hAvail = window.innerHeight - viewport.getBoundingClientRect().top - 40;
+        if (hAvail > 120) k = Math.min(k, hAvail / H);
+      }
       scaler.style.transform = 'scale(' + k + ')';
       viewport.style.height = (H * k) + 'px';
     }
@@ -408,6 +413,7 @@
       new ResizeObserver(fit).observe(viewport);
     }
     if (opts.fit !== false) window.addEventListener('resize', fit);
+    document.addEventListener('fullscreenchange', fit);
 
     paint();
     fit();

@@ -751,6 +751,11 @@
     function scaleCanvas() {
       var avail = root.clientWidth || W;
       var s = Math.min(1, avail / W);
+      var fs = document.fullscreenElement;
+      if (fs && fs.classList && fs.classList.contains('dview')) {
+        var hAvail = window.innerHeight - root.getBoundingClientRect().top - 34;
+        if (hAvail > 120) s = Math.min(s, hAvail / H);
+      }
       canvas.style.transform = 'scale(' + s + ')';
       root.style.height = Math.round(H * s) + 'px';
     }
@@ -978,6 +983,7 @@
       }
     });
     window.addEventListener('resize', scaleCanvas);
+    document.addEventListener('fullscreenchange', scaleCanvas);
     draw();
     root.ukrail = { redraw: draw, state: state };
   }
