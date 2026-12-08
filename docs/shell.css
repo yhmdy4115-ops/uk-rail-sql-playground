@@ -625,10 +625,16 @@ a.dlink:hover, .dlink:hover { color:#FFB454; border-bottom-color:#FFB454; }
    click away from the dashboard instead of a scroll away. Sticky cannot work here
    because the panel sits inside a clipping frame, so the panel becomes a column: the
    sheet scrolls inside it and the strip is always the last thing in the frame. */
-.dview-panel[data-panel="xllive"]{display:flex;flex-direction:column;height:calc(72vh - 30px);max-height:calc(72vh - 30px);overflow:hidden}
-.dview-panel[data-panel="xllive"] .tblwrap{display:flex;flex-direction:column;height:100%;min-height:0}
-.dview-panel[data-panel="xllive"] .xlhost{flex:1 1 auto;min-height:0;overflow:auto}
-.xlbar-row{flex:0 0 auto;background:#070C18;padding:6px 0 8px;border-top:1px solid rgba(255,255,255,.07)}
+/* The sheet keeps its full height; the strip floats over its bottom edge instead of
+   pushing it up, so he never loses a third of the pivot to keep the way back visible.
+   The host gets bottom padding of the strip's height so the end of a sheet is never
+   trapped behind it. */
+.xlbar-row{position:relative;z-index:6;margin-top:-46px;background:#070C18;border-top:1px solid rgba(255,255,255,.10);border-radius:10px 10px 0 0;padding:5px 8px 6px}
+.xlhost{padding-bottom:56px}
+.xlbar-row .tblbar{flex-wrap:wrap;overflow:visible;gap:5px}
+.xlbar-row .tbl-pill{padding:6px 10px;font-size:12.5px}
+.xlbar-row .lvtop-note{margin:4px 0 0;line-height:26px;font-size:11.5px}
+.xlbar-row .lvreset{margin-top:4px;padding:5px 12px}
 .xlbar-row .tbl-pill{font-size:9.5px;padding:2px 6px;white-space:nowrap;border-radius:6px}
 .xlbar-row .lvtop-note{margin:0;line-height:1.2}
 .xlbar-row .lvreset{margin-top:0;padding:4px 11px;font-size:11px}
