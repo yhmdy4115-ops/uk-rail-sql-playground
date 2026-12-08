@@ -86,6 +86,8 @@
   function frame(svg, cfg, w, h, extra) {
     extra = extra || {};
     var titleH = cfg.title ? 18.67 * 1.3 : 0;
+    /* the workbook puts small caption lines inside the chart's title block */
+    if (cfg.sub && cfg.sub.length) titleH += cfg.sub.length * 12;
     var legendTop = cfg.legend === 'top' ? 16 : 0;
     var legendBottom = cfg.legend === 'bottom' ? 30 : 0;
     var legendRight = cfg.legend === 'right' ? (cfg.legendWidth || 96) : 0;
@@ -227,6 +229,10 @@
     var svg = el('svg', { width: w, height: h, viewBox: '0 0 ' + w + ' ' + h }, host);
     el('rect', { x: 0.5, y: 0.5, width: w - 1, height: h - 1, fill: C.bg, stroke: C.border, 'stroke-width': 0.67 }, svg);
     if (cfg.title) txt(svg, w * 0.025, h * 0.02 + 9, cfg.title, { size: 18.67, weight: 700, fill: C.title, anchor: 'start' });
+    if (cfg.sub) cfg.sub.forEach(function (line, i) {
+      txt(svg, w * 0.025, h * 0.02 + 9 + 15 + i * 12, line,
+        { size: 10.67, weight: 400, fill: C.axisText, anchor: 'start' });
+    });
 
     var maxVal = 0;
     (cfg.series || []).forEach(function (s) {

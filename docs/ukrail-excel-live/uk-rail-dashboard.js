@@ -223,6 +223,8 @@
       for (var hh = 0; hh < 24; hh++) cats6.push(String(hh));
       return {
         title: 'Hourly Transaction Trends',
+        /* the workbook's own title block carries these two lines, 8pt light blue */
+        sub: ['Peak 06:00 & 18:00 \u2192 staffing bottleneck', 'Add capacity 06\u201308 & 18\u201320 only'],
         kind: 'line', cats: cats6,
         valAxis: { min: 0, fmt: '#,##0' },
         legend: 'bottom', catTitle: 'Hour of day (0-23)', valTitle: 'Transactions',
@@ -437,9 +439,12 @@
       getFigures: function () { return figures(E.compute(t, DATA.dict, filter)); },
       onChange: function (fn) { listeners.push(fn); },
       refresh: paint,
-      renderChart: function (id, hostEl, w, h) {
+      renderChart: function (id, hostEl, w, h, opts) {
         var fg = figures(E.compute(t, DATA.dict, filter));
         var cfg = chartCfg(id, fg);
+        /* a pivot sheet's copy of a chart shows what that sheet's chart shows in the
+           workbook, which on 07 has no caption under the title */
+        if (opts && opts.noSub) delete cfg.sub;
         hostEl.innerHTML = '';
         if (cfg.kind === 'doughnut') CH.doughnut(hostEl, cfg, w, h);
         else CH.cartesian(hostEl, cfg, w, h);

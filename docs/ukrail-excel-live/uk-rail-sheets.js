@@ -78,7 +78,7 @@
       var w = chartW || 900, h = chartH || 470;
       right.style.width = w + 'px';
       right.style.height = h + 'px';
-      d.renderChart(chartId, right, w, h);
+      d.renderChart(chartId, right, w, h, { noSub: true });
     }
     return wrap;
   }
