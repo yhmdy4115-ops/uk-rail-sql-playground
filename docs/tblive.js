@@ -34,19 +34,26 @@
   function loadOne(path) {
     return new Promise(function (res, rej) {
       var href = path + vq(path);
+      var settled = false, timer = null;
+      function ok() { if (settled) return; settled = true; clearTimeout(timer); res(); }
+      function bad(what) { if (settled) return; settled = true; clearTimeout(timer); rej(new Error(what + ' ' + path)); }
+      /* a request that never settles used to leave this panel on "opening the workbook"
+         for good. Give every file a ceiling, so a dropped fetch ends in something the
+         presenter can act on instead of an empty frame. */
+      timer = setTimeout(function () { bad('timed out loading'); }, 25000);
       if (/\.css$/.test(path)) {
         var l = document.createElement('link');
         l.rel = 'stylesheet';
         l.href = href;
-        l.onload = res;
-        l.onerror = rej;
+        l.onload = ok;
+        l.onerror = function () { bad('could not load'); };
         document.head.appendChild(l);
         return;
       }
       var s = document.createElement('script');
       s.src = href;
-      s.onload = res;
-      s.onerror = rej;
+      s.onload = ok;
+      s.onerror = function () { bad('could not load'); };
       document.head.appendChild(s);
     });
   }
@@ -55,7 +62,10 @@
     if (loaded) return loaded;
     loaded = FILES.reduce(function (p, f) {
       return p.then(function () { return loadOne(f); });
-    }, Promise.resolve());
+    }, Promise.resolve()).catch(function (e) {
+      loaded = null;   /* a failed attempt must not poison every later try */
+      throw e;
+    });
     return loaded;
   }
 
@@ -135,9 +145,13 @@
     pills(panel.querySelector('#tblbar'));
     ensureLoaded().then(function () {
       show(current);
-    }).catch(function (e) {
-      panel.querySelector('#tblhost').innerHTML =
-        '<div class="lvnote bad">could not open the workbook: ' + (e && e.message ? e.message : 'load failed') + '</div>';
+        }).catch(function (e) {
+      var h = panel.querySelector('#tblhost');
+      h.innerHTML = '<div class="lvnote bad">could not open the workbook: ' +
+        (e && e.message ? e.message : 'load failed') +
+        ' <button class="tbl-pill" type="button" data-lvretry="1">Try again</button></div>';
+      var b = h.querySelector('[data-lvretry]');
+      if (b) b.addEventListener('click', function () { delete panel.dataset.built; build(panel); });
     });
   }
 
