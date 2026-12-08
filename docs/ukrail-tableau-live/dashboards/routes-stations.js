@@ -37,7 +37,7 @@
         label: 'Total Active Routes', format: 'int',
         measure: { agg: 'topThen', field: 'route', of: { agg: 'sum', field: 'price' }, then: { agg: 'count' } } },
       { id: 'kpi-duration', type: 'kpi', x: 82758, y: 9200, w: 16741, h: 12000, bg: '#003e5a', valueSize: 12,
-        label: 'Avg. Journey Duration', format: 'dec1',
+        label: 'Avg. Journey Duration', format: 'dec1', suffix: 'Minutes',
         measure: { agg: 'topThen', field: 'route', of: { agg: 'sum', field: 'price' }, then: { agg: 'avg', field: 'dur' } } },
 
       { id: 'stations', type: 'barH', x: 0, y: 21960, w: 47768, h: 43548,
