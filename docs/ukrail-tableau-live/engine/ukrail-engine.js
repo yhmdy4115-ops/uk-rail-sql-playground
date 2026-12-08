@@ -755,17 +755,23 @@
     function scaleCanvas() {
       var avail = root.clientWidth || W;
       var s = Math.min(1, avail / W);
-      /* the dashboard fits the frame it sits in: the stage's own height is the
-         budget, so the page is never squeezed by the window when the stage is
-         shorter, and never pinned to a corner when it is taller */
+      /* the dashboard fits the frame it sits in: the free height is measured from
+         the top of the dashboard to the bottom of the stage, so the header and
+         the dashboard pills above it are counted, and the page is never clipped.
+         The leftover space is split evenly on both sides. */
       var hostEl = root.parentNode;
       var stageEl = (hostEl && hostEl.closest) ? hostEl.closest('.dview-stage') : null;
-      var boxH = stageEl ? stageEl.clientHeight : 0;
-      if (boxH > 160) s = Math.min(s, (boxH - 30) / H);
+      root.style.marginTop = '';
+      var boxH = 0;
+      if (stageEl) {
+        var sb = stageEl.getBoundingClientRect();
+        boxH = sb.bottom - root.getBoundingClientRect().top - 6;
+      }
+      if (boxH > 160) s = Math.min(s, boxH / H);
       canvas.style.transform = 'scale(' + s + ')';
       canvas.style.left = Math.round((avail - W * s) / 2) + 'px';
       root.style.height = Math.round(H * s) + 'px';
-      root.style.marginTop = (boxH > 160) ? Math.max(0, Math.round((boxH - 30 - H * s) / 2)) + 'px' : '';
+      if (boxH > 160) root.style.marginTop = Math.max(0, Math.round((boxH - H * s) / 2)) + 'px';
     }
 
     function px(v) { return Math.round(v / 100000 * W); }
