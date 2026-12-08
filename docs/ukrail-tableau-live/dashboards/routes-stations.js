@@ -51,7 +51,7 @@
 
       { id: 'routes', type: 'barH', x: 50500, y: 22000, w: 49500, h: 44000,
         title: 'Revenue & Volume by Route', fitHeight: 0.86, dim: 'route', format: 'money', limit: 10,
-        axisTitle: 'Total Revenue', labelWidth: 200, barHeight: 15, color: '#1170aa', padR: 132,
+        axisTitle: 'Total Revenue', labelWidth: 200, barHeight: 15, colorBy: 'count', padR: 132,
         measure: { agg: 'sum', field: 'price' },
         labelFn: function (d, v) {
           return window.UKRAIL.fmt('money', v) + ' (' + window.UKRAIL.fmt('int', d.rows.length) + ' tickets)';

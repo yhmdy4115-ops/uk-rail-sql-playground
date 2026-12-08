@@ -246,6 +246,8 @@
 
     var max = 0;
     data.forEach(function (d) { max = Math.max(max, stacked ? d.total : (d.value || 0)); });
+    var maxCount = 0;
+    if (sheet.colorBy === 'count') data.forEach(function (d) { maxCount = Math.max(maxCount, (d.rows || []).length); });
     var ticks = sheet.axis === false ? [] : (sheet.ticks || niceTicks(max, sheet.axisTicks || 4));
     var axisMax = sheet.ticks ? (max || 1) * 1.06 : (ticks.length ? ticks[ticks.length - 1] : max || 1);
 
@@ -292,7 +294,9 @@
         });
       } else {
         var bw2 = plotW * ((d.value || 0) / axisMax);
-        var col = sheet.colorBy === 'value' ? ctx.colorScale(d.value, max) : ctx.color(sheet.color, d.key);
+        var col = sheet.colorBy === 'value' ? ctx.colorScale(d.value, max)
+          : sheet.colorBy === 'count' ? ctx.colorScale((d.rows || []).length, maxCount)
+          : ctx.color(sheet.color, d.key);
         body += bar(padL, y, bw2, barH, col, {
           pairs: [{ field: sheet.dim, member: d.key }],
           title: d.key + ': ' + fmt(sheet.format, d.value)
