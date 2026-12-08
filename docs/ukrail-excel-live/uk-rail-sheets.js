@@ -188,7 +188,9 @@
   function sheet04() {
     var fig = f(), body = [], sum = 0;
     fig.april.forEach(function (v, i) {
-      var d = '2024-01-' + (i + 1 < 10 ? '0' : '') + (i + 1);
+      /* this sheet is the site's April view (the workbook's 04 pivot is January and
+         only ten days deep), so the labels stay day-of-month under "April 2024" */
+      var d = (i + 1 < 10 ? '0' : '') + (i + 1);
       body.push([d, int(v)]); sum += v;
     });
     var t = pivot(['Row Labels', 'Sum of Price'], body, { total: ['Grand Total', int(sum)] });
