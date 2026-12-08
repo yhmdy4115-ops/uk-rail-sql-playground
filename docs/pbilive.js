@@ -253,6 +253,9 @@
       if (avail > 160) k = Math.min(k, avail / p.h);
     }
     canvas.style.transform = 'scale(' + k + ')';
+    /* the fitted page is centred in the stage, so the leftover width splits evenly
+       instead of stacking up as dead space on the right */
+    canvas.style.left = Math.max(0, Math.round((stage.clientWidth - p.w * k) / 2)) + 'px';
     stage.style.height = Math.round(p.h * k) + 'px';
   }
 
@@ -319,11 +322,13 @@
           (100 * r.v / tot).toFixed(1) + '%';
       }
       if (name === 'Daily Revenue Title') {
-        var w2 = where(['day_name']);
-        var best = rows('SELECT day_name k, SUM(price) * 1.0 / COUNT(DISTINCT jdate) a FROM v WHERE ' + w2.sql +
-          ' GROUP BY 1 ORDER BY a DESC LIMIT 2', w2.args);
-        var names = best.map(function (x) { return String(x.k).slice(0, 3); });
-        return 'Daily Revenue Analysis: Pinpointing Top-Earning Days of the Week (' + names.join(' & ') + ')';
+        /* his measure: "Daily revenue: £x over n days (avg £y per day)" */
+        var w2 = where([]);
+        var a = rows('SELECT SUM(price) s, COUNT(DISTINCT jdate) d FROM v WHERE ' + w2.sql, w2.args)[0];
+        var days = (a && a.d) ? a.d : 1;
+        var money = function (x) { return '\u00a3' + Math.round(x).toLocaleString('en-GB'); };
+        return 'Daily revenue: ' + money(a.s) + ' over ' + days + ' days (avg ' +
+          money(a.s / days) + ' per day)';
       }
       if (name === 'Title Hours') {
         var w3 = where(['dep_hour']);
@@ -505,17 +510,22 @@
     });
     var onlyVals = !(v.roles.Rows || []).length && !(v.roles.Columns || []).length && (v.roles.Values || []).length > 1;
     if (onlyVals) {
+      /* a table of measures only, as Power BI draws it: one header row with the
+         measure names and a single row of values */
+      var vals = v.roles.Values || [];
       var sh = '';
       if (v.title) {
-        sh = '<div class="lvsnap-h" style="color:' + (v.titleColor || '#fff') + ';font-size:' +
-          Math.round(px(v.titleSize, 12) * 0.85) + 'px">' + esc(titleText(v)) + '</div>';
+        sh = '<div class="lvtbl-h" style="color:' + (v.titleColor || '#fff') + ';font-size:' +
+          Math.round(px(v.titleSize, 13) * 0.72) + 'px">' + esc(titleText(v)) + '</div>';
       }
-      d.innerHTML = sh + '<div class="lvsnap">' + (v.roles.Values || []).map(function (f) {
-        var m = M[f.f];
-        var val = measureValue(f.f, vf);
-        return '<div class="lvsnap-c"><div class="lvsnap-l">' + esc(f.f) + '</div>' +
-          '<div class="lvsnap-v">' + (m ? fmt(m.kind, val) : '\u2014') + '</div></div>';
-      }).join('') + '</div>';
+      d.innerHTML = sh + '<div class="lvtblwrap" style="padding:' + (v.title ? 30 : 12) + 'px 12px 8px">' +
+        '<table class="lvtbl lvtbl-wide"><thead><tr>' + vals.map(function (f) {
+          return '<th>' + esc(f.f) + '</th>';
+        }).join('') + '</tr></thead><tbody><tr>' + vals.map(function (f) {
+          var m = M[f.f];
+          var val = measureValue(f.f, vf);
+          return '<td>' + (m ? fmt(m.kind, val) : '\u2014') + '</td>';
+        }).join('') + '</tr></tbody></table></div>';
     } else {
       d.innerHTML = '<div class="lvtblwrap"><table class="lvtbl"><tbody>' + rowsHtml + '</tbody></table></div>';
     }
