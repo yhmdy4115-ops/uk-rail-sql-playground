@@ -754,24 +754,21 @@
 
     function scaleCanvas() {
       var avail = root.clientWidth || W;
-      var s = Math.min(1, avail / W);
-      /* the dashboard fits the frame it sits in: the free height is measured from
-         the top of the dashboard to the bottom of the stage, so the header and
-         the dashboard pills above it are counted, and the page is never clipped.
-         The leftover space is split evenly on both sides. */
       var hostEl = root.parentNode;
       var stageEl = (hostEl && hostEl.closest) ? hostEl.closest('.dview-stage') : null;
-      root.style.marginTop = '';
-      var boxH = 0;
+      var boxH = H;
       if (stageEl) {
         var sb = stageEl.getBoundingClientRect();
-        boxH = sb.bottom - root.getBoundingClientRect().top - 6;
+        var free = sb.bottom - root.getBoundingClientRect().top - 6;
+        if (free > 120) boxH = free;
       }
-      if (boxH > 160) s = Math.min(s, boxH / H);
-      canvas.style.transform = 'scale(' + s + ')';
-      canvas.style.left = Math.round((avail - W * s) / 2) + 'px';
-      root.style.height = Math.round(H * s) + 'px';
-      if (boxH > 160) root.style.marginTop = Math.max(0, Math.round((boxH - H * s) / 2)) + 'px';
+      /* the dashboard fills the frame it sits in: x and y are mapped separately,
+         so the sheet zones grow into the space instead of sitting inside a fixed
+         1257x534 canvas with a dark band around them */
+      canvas.style.transform = 'scale(' + (avail / W) + ',' + (boxH / H) + ')';
+      canvas.style.left = '0px';
+      root.style.height = Math.round(boxH) + 'px';
+      root.style.marginTop = '0px';
     }
 
     function px(v) { return Math.round(v / 100000 * W); }

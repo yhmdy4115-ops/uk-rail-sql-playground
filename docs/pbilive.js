@@ -122,10 +122,15 @@
 
   /* the .pbix stores font sizes in points; the canvas is laid out in pixels */
   var PT = 1.2;
+  /* The page fills the frame it sits in: x and y are mapped separately, so the
+     grids, the card heights and the chart areas grow into the space instead of
+     sitting inside a fixed canvas. Type follows the smaller of the two ratios,
+     so nothing is stretched. */
+  var FSX = 1, FSY = 1, FS = 1, IN_RENDER = false;
   function px(v, dflt) {
     var n = Number(v);
     if (!isFinite(n) || n <= 0) n = dflt;
-    return Math.round(n * PT);
+    return Math.round(n * PT * FS);
   }
   function off(x) { return x === false || x === 'false' || x === 0 || x === '0'; }
   function cl(v, dflt, max) { return Math.min(px(v, dflt), max); }
@@ -242,30 +247,39 @@
     if (!HOST) return;
     var stage = HOST.querySelector('#lvstage'), canvas = HOST.querySelector('#lvcanvas');
     var p = page();
-    var k = stage.clientWidth / p.w;
-    /* the whole page has to fit the screen height, so opening a Live view never
-       needs a vertical scroll, in the page or in fullscreen */
+    var availW = stage.clientWidth || p.w;
+    var availH = p.h;
     var dv = HOST.closest('.dview');
     if (dv) {
       var foot = HOST.querySelector('.lvfoot');
       var chrome = stage.getBoundingClientRect().top - dv.getBoundingClientRect().top;
-      var avail = window.innerHeight - chrome - (foot ? foot.offsetHeight : 0) - 10;
-      if (avail > 160) k = Math.min(k, avail / p.h);
+      var a = window.innerHeight - chrome - (foot ? foot.offsetHeight : 0) - 10;
+      if (a > 160) availH = a;
     }
-    canvas.style.transform = 'scale(' + k + ')';
-    /* the fitted page is centred in the stage, so the leftover width splits evenly
-       instead of stacking up as dead space on the right */
-    canvas.style.left = Math.max(0, Math.round((stage.clientWidth - p.w * k) / 2)) + 'px';
-    stage.style.height = Math.round(p.h * k) + 'px';
+    var sx = availW / p.w, sy = availH / p.h;
+    var changed = Math.abs(sx - FSX) > 0.002 || Math.abs(sy - FSY) > 0.002;
+    FSX = sx; FSY = sy; FS = Math.min(sx, sy);
+    canvas.style.transform = 'none';
+    canvas.style.left = '0px';
+    canvas.style.width = Math.round(p.w * sx) + 'px';
+    canvas.style.height = Math.round(p.h * sy) + 'px';
+    stage.style.height = Math.round(p.h * sy) + 'px';
+    /* the visuals are laid out in frame pixels, so a new frame size means a new
+       layout pass rather than a bigger magnifying glass */
+    if (changed && !IN_RENDER) {
+      IN_RENDER = true;
+      render();
+      IN_RENDER = false;
+    }
   }
 
   function box(v) {
     var d = document.createElement('div');
     d.className = 'lvvis';
-    d.style.left = v.x + 'px';
-    d.style.top = v.y + 'px';
-    d.style.width = v.w + 'px';
-    d.style.height = v.h + 'px';
+    d.style.left = (v.x * FSX) + 'px';
+    d.style.top = (v.y * FSY) + 'px';
+    d.style.width = (v.w * FSX) + 'px';
+    d.style.height = (v.h * FSY) + 'px';
     d.style.zIndex = String(v.z || 1);
     return d;
   }
