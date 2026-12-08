@@ -625,7 +625,7 @@ a.dlink:hover, .dlink:hover { color:#FFB454; border-bottom-color:#FFB454; }
    click away from the dashboard instead of a scroll away. Sticky cannot work here
    because the panel sits inside a clipping frame, so the panel becomes a column: the
    sheet scrolls inside it and the strip is always the last thing in the frame. */
-.dview-panel[data-panel="xllive"]{display:flex;flex-direction:column;height:86vh;max-height:86vh;overflow:hidden}
+.dview-panel[data-panel="xllive"]{display:flex;flex-direction:column;height:calc(72vh - 30px);max-height:calc(72vh - 30px);overflow:hidden}
 .dview-panel[data-panel="xllive"] .tblwrap{display:flex;flex-direction:column;height:100%;min-height:0}
 .dview-panel[data-panel="xllive"] .xlhost{flex:1 1 auto;min-height:0;overflow:auto}
 .xlbar-row{flex:0 0 auto;background:#070C18;padding:6px 0 8px;border-top:1px solid rgba(255,255,255,.07)}
