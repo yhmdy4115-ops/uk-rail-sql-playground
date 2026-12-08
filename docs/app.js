@@ -76,8 +76,57 @@ function attachReset(el, gd) {
     });
   }
 
+  var booted = false;
+
+  function slowMotion() {
+    return !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+  }
+
+  /* the stop rail: the little train drives to the stop you are on, the stops behind it
+     stay tinted, and the funnel puffs while it moves. Purely visual - it never delays a
+     navigation, never takes a click and never changes the size of the rail. */
+  function railTrain(prevKey, key, animate) {
+    var sec = document.querySelector('.station.on');
+    if (!sec) return;
+    var route = sec.querySelector('.route');
+    if (!route) return;
+    var sts = Array.prototype.slice.call(route.querySelectorAll('.st'));
+    if (!sts.length) return;
+    var idx = -1;
+    sts.forEach(function (s, i) { if (s.classList.contains('on')) idx = i; });
+    var passed = idx < 0 ? sts.length : idx;
+    sts.forEach(function (s, i) { s.classList.toggle('past', i < passed); });
+    var tr = route.querySelector('.train');
+    if (!tr || idx < 0) return;
+    if (!tr.querySelector('.smoke')) {
+      for (var k = 0; k < 3; k++) {
+        var sp = document.createElement('span');
+        sp.className = 'smoke';
+        tr.appendChild(sp);
+      }
+    }
+    function mid(i) {
+      var d = sts[i].querySelector('.dot');
+      return d.offsetLeft + d.offsetWidth / 2;
+    }
+    var to = mid(idx), prev = KEYS.indexOf(prevKey);
+    var move = !!animate && !slowMotion() && prev >= 0 && prev < sts.length && prev !== idx;
+    tr.style.transition = 'none';
+    tr.style.left = (move ? mid(prev) : to) + 'px';
+    void tr.offsetWidth;
+    if (!move) { tr.style.transition = ''; return; }
+    tr.classList.add('moving');
+    requestAnimationFrame(function () {
+      tr.style.transition = '';
+      tr.style.left = to + 'px';
+      window.setTimeout(function () { tr.classList.remove('moving'); }, 1100);
+    });
+  }
+
   function go(key, push) {
     if (!key || KEYS.indexOf(key) < 0) return;
+    var prevKey = current, first = !booted;
+    booted = true;
     current = key;
     document.querySelectorAll('.station').forEach(function (s) { s.classList.toggle('on', s.dataset.key === key); });
     document.querySelectorAll('.navbtn').forEach(function (b) { b.classList.toggle('on', b.dataset.go === key); });
@@ -86,7 +135,10 @@ function attachReset(el, gd) {
     if (key === 'tools' && window.__primePy) window.__primePy();
     if (key === 'docs') primeDocs();
     if (push !== false && history.replaceState) history.replaceState(null, '', '#' + key);
+    railTrain(prevKey, key, !first);
   }
+
+  window.addEventListener('resize', function () { railTrain(current, current, false); });
 
   document.addEventListener('click', function (e) {
     var nav = e.target.closest('[data-go]');

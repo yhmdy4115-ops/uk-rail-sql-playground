@@ -642,3 +642,23 @@ html:has(.dview:fullscreen){overflow:hidden}
 .dview-stage:has(.dview-panel[data-panel="live"]:not([hidden])){max-height:none;overflow:hidden}
 .dview-panel[data-panel="live"]{max-height:none;overflow:visible}
 
+
+/* ---------- the stop rail: the train drives to the stop you are on ---------- */
+.route .st.past .dot { background: rgba(232,139,26,.16); border-color: rgba(232,139,26,.42); }
+.route .st.past .dot svg { opacity: .5; }
+.route .st.past { color: #B98A55; }
+.route .train { pointer-events: none; z-index: 3; }
+.route .train .smoke { position: absolute; left: 10px; top: 0; width: 5px; height: 5px;
+  border-radius: 50%; background: rgba(232,237,245,.55); opacity: 0; pointer-events: none; }
+.route .train.moving .smoke { animation: puff 900ms ease-out forwards; }
+.route .train.moving .smoke:nth-child(2) { animation-delay: 150ms; }
+.route .train.moving .smoke:nth-child(3) { animation-delay: 300ms; }
+@keyframes puff {
+  0%   { opacity: 0; transform: translate(0,0) scale(.45); }
+  22%  { opacity: .5; }
+  100% { opacity: 0; transform: translate(-8px,-15px) scale(1.9); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .route .train { transition: none !important; animation: none !important; }
+  .route .train.moving .smoke { animation: none !important; opacity: 0 !important; }
+}
