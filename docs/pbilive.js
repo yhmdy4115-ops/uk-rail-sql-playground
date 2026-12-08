@@ -233,7 +233,7 @@
     root.querySelectorAll('.lvtxt').forEach(function (el) {
       var host = el.parentNode;
       var guard = 0;
-      while (el.scrollWidth > host.clientWidth && guard < 26) {
+      while ((el.scrollWidth > host.clientWidth + 1 || el.scrollHeight > host.clientHeight + 1) && guard < 26) {
         el.querySelectorAll('span').forEach(function (sp) {
           var f = parseFloat(sp.style.fontSize) || 14;
           sp.style.fontSize = Math.max(9, Math.round(f * 0.92)) + 'px';
@@ -656,6 +656,10 @@
     if (kind === 'pie') data = data.filter(function (r) { return (Number(r[ys[0]]) || 0) !== 0; });
     var labels = { displayModeBar: false, responsive: true };
     var traces = [], layout = JSON.parse(JSON.stringify(PLOTBASE));
+    /* plot chrome follows the same scale as the page, so axis text and margins
+       do not stay at design size in a smaller frame */
+    layout.font.size = Math.round((layout.font.size || 12) * FS);
+    if (layout.margin) layout.margin = { l: Math.round(44 * FS), r: Math.round(16 * FS), t: Math.round(8 * FS), b: Math.round(34 * FS) };
 
     var horiz = (v.t === 'clusteredBarChart' || v.t === 'barChart');
     layout.xaxis = { color: v.catColor, tickfont: { size: cl(v.catSize, 12, 17), color: v.catColor }, linecolor: 'rgba(255,255,255,.18)', gridcolor: 'rgba(255,255,255,0)', zeroline: false, automargin: true };
@@ -690,8 +694,8 @@
 
       var mm2 = M[ys[0]];
       if (layout.annotations) layout.annotations.push({
-        text: '<b>' + (mm2 && mm2.kind === 'money' ? fmt('money', tot) : shortNum(tot)) + '</b><br><span style="font-size:10px;color:#A9C4E8">' + esc(ys[0]) + '</span>',
-        showarrow: false, font: { size: 17, color: '#EAF1FA' }
+        text: '<b>' + (mm2 && mm2.kind === 'money' ? fmt('money', tot) : shortNum(tot)) + '</b><br><span style="font-size:' + Math.round(10 * FS) + 'px;color:#A9C4E8">' + esc(ys[0]) + '</span>',
+        showarrow: false, font: { size: Math.round(17 * FS), color: '#EAF1FA' }
       });
     } else if (kind === 'line') {
       ys.forEach(function (n, i) {
