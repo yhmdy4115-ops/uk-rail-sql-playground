@@ -388,12 +388,12 @@
         var el = document.createElement('div');
         if (!line.length) { el.innerHTML = '&nbsp;'; wrap.appendChild(el); return; }
         var lineMax = line.reduce(function (a, r) { return Math.max(a, Number(r.size) || 0); }, 0);
-        el.style.fontSize = Math.round(lineMax * 0.773) + 'px';
+        el.style.fontSize = Math.round(lineMax * 0.773 * FS) + 'px';
         el.style.lineHeight = '1.22';
         line.forEach(function (r) {
           var sp = document.createElement('span');
           sp.textContent = r.v;
-          sp.style.fontSize = Math.round((Number(r.size) || lineMax) * 0.773) + 'px';
+          sp.style.fontSize = Math.round((Number(r.size) || lineMax) * 0.773 * FS) + 'px';
           sp.style.color = r.color || '#fff';
           sp.style.fontWeight = r.bold ? '700' : '400';
           el.appendChild(sp);
@@ -515,6 +515,7 @@
 
   function drawTable(d, v) {
     chrome(d, v);
+    d.style.setProperty('--lvtbl-f', String(FS));
     var vf = visualFilterSQL(v);
     var rowsHtml = '';
     (v.roles.Values || []).forEach(function (f) {
