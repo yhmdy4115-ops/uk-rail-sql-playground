@@ -33,7 +33,16 @@
   function pivot(cols, rows, opts) {
     opts = opts || {};
     var t = el('table', 'ukr-pivot');
-    var thead = el('thead'), tr = el('tr');
+    var thead = el('thead');
+    /* Excel puts a corner row above the column headers on a pivot that has a column
+       field: the value field's name on the left, "Column Labels" beside it */
+    if (opts.corner) {
+      var cr = el('tr', 'corner');
+      cr.appendChild(el('th', 'k', opts.corner[0]));
+      cr.appendChild(el('th', 'v cornerlab', opts.corner[1]));
+      thead.appendChild(cr);
+    }
+    var tr = el('tr');
     cols.forEach(function (c, i) { tr.appendChild(el('th', i === 0 ? 'k' : 'v', c)); });
     thead.appendChild(tr); t.appendChild(thead);
     var tb = el('tbody');
@@ -170,15 +179,16 @@
       body.push(line);
     });
     tot = tot.concat(colSum.map(int)).concat([int(grand)]);
-    var t = pivot(['Row Labels'].concat(cols).concat(['Grand Total']), body, { total: tot });
-    return page('03_Pivot_Revenue_Class', 'Sum of Price', t, 'chart7');
+    var t = pivot(['Row Labels'].concat(cols).concat(['Grand Total']), body,
+      { total: tot, corner: ['Sum of Price', 'Column Labels'] });
+    return page('03_Pivot_Revenue_Class', '', t, 'chart7');
   }
 
   /* ---- 04: daily revenue ---- */
   function sheet04() {
     var fig = f(), body = [], sum = 0;
     fig.april.forEach(function (v, i) {
-      var d = (i + 1 < 10 ? '0' : '') + (i + 1);
+      var d = '2024-04-' + (i + 1 < 10 ? '0' : '') + (i + 1);
       body.push([d, int(v)]); sum += v;
     });
     var t = pivot(['Row Labels', 'Sum of Price'], body, { total: ['Grand Total', int(sum)] });

@@ -690,3 +690,18 @@ html:has(.dview:fullscreen){overflow:hidden}
 /* the Excel live dashboard paints #070C18, so its frame takes that colour too */
 .dview:has(.dview-panel[data-panel="xllive"]:not([hidden])) .dview-stage,
 .dview:has(.dview-panel[data-panel="xllive"]:not([hidden])) .xlhost{background:#070C18}
+
+/* the pivot tables carry the workbook's own structure - corner cells, a header row,
+   row banding, a bold Grand Total row and a bold Grand Total column - in the sheet's
+   palette, so a pivot page reads like the Excel sheet rather than a bare HTML table */
+.ukr-pivot{width:100%;border-collapse:collapse;font-size:13px;color:#EAF1FA;font-variant-numeric:tabular-nums}
+.ukr-pivot th,.ukr-pivot td{padding:4px 10px;border-bottom:1px solid rgba(255,255,255,.07);text-align:right;white-space:nowrap}
+.ukr-pivot th.k,.ukr-pivot td.k{text-align:left}
+.ukr-pivot thead th{background:#12294A;color:#fff;font-weight:700;border-bottom:1px solid rgba(255,255,255,.20)}
+.ukr-pivot thead tr.corner th{background:#0E2140;color:#C9D6E8}
+.ukr-pivot thead tr.corner th.cornerlab{text-align:left;font-weight:600}
+.ukr-pivot tbody tr:nth-child(odd) td{background:rgba(255,255,255,.035)}
+.ukr-pivot tbody tr.total td{font-weight:700;background:rgba(255,255,255,.08);border-top:1px solid rgba(255,255,255,.22)}
+.ukr-pivot th:last-child,.ukr-pivot td:last-child{font-weight:700;border-left:1px solid rgba(255,255,255,.16)}
+.ukr-pivot.ukr-raw{font-size:12px}
+.ukr-pivot.ukr-raw td,.ukr-pivot.ukr-raw th{padding:3px 8px}
