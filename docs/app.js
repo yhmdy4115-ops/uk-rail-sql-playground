@@ -105,14 +105,18 @@ function attachReset(el, gd) {
         tr.appendChild(sp);
       }
     }
-    function mid(i) {
+    /* the chug animation owns the transform, so the box is centred by arithmetic
+       instead of translateX(-50%): that keeps the train on the dot either way */
+    tr.style.transform = 'none';
+    var half = tr.offsetWidth / 2;
+    function box(i) {
       var d = sts[i].querySelector('.dot');
-      return d.offsetLeft + d.offsetWidth / 2;
+      return d.offsetLeft + d.offsetWidth / 2 - half;
     }
-    var to = mid(idx), prev = KEYS.indexOf(prevKey);
+    var to = box(idx), prev = KEYS.indexOf(prevKey);
     var move = !!animate && !slowMotion() && prev >= 0 && prev < sts.length && prev !== idx;
     tr.style.transition = 'none';
-    tr.style.left = (move ? mid(prev) : to) + 'px';
+    tr.style.left = (move ? box(prev) : to) + 'px';
     void tr.offsetWidth;
     if (!move) { tr.style.transition = ''; return; }
     tr.classList.add('moving');
