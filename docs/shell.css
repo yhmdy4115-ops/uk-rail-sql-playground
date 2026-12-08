@@ -672,3 +672,6 @@ html:has(.dview:fullscreen){overflow:hidden}
    the Tableau dashboards paint #19222D, the Power BI pages #0B172F. */
 .dview:has(.dview-panel[data-panel="tblive"]:not([hidden])) .dview-stage,
 .dview:has(.dview-panel[data-panel="tblive"]:not([hidden])) .tblhost{background:#19222D}
+/* the Excel live dashboard paints #070C18, so its frame takes that colour too */
+.dview:has(.dview-panel[data-panel="xllive"]:not([hidden])) .dview-stage,
+.dview:has(.dview-panel[data-panel="xllive"]:not([hidden])) .xlhost{background:#070C18}
