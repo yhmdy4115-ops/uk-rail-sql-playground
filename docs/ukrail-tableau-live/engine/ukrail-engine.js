@@ -1001,6 +1001,16 @@
        again once the frame has its real size, whatever mounted us and whenever. */
     setTimeout(scaleCanvas, 250);
     setTimeout(scaleCanvas, 1200);
+    if (window.ResizeObserver) {
+      var lastW = -1, lastH = -1;
+      new ResizeObserver(function () {
+        var w = root.clientWidth || 0;
+        var h = root.parentNode ? root.parentNode.clientHeight : 0;
+        if (w === lastW && h === lastH) return;
+        lastW = w; lastH = h;
+        if (w > 0) scaleCanvas();
+      }).observe(root);
+    }
     root.ukrail = { redraw: draw, state: state };
   }
 
