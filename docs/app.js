@@ -85,7 +85,7 @@ function attachReset(el, gd) {
   /* the stop rail: the little train drives to the stop you are on, the stops behind it
      stay tinted, and the funnel puffs while it moves. Purely visual - it never delays a
      navigation, never takes a click and never changes the size of the rail. */
-  function railTrain(prevKey, key, animate) {
+  function railTrain(prevIdx, key, animate) {
     var sec = document.querySelector('.station.on');
     if (!sec) return;
     var route = sec.querySelector('.route');
@@ -95,7 +95,7 @@ function attachReset(el, gd) {
     var idx = -1;
     sts.forEach(function (s, i) { if (s.classList.contains('on')) idx = i; });
     var passed = idx < 0 ? sts.length : idx;
-    sts.forEach(function (s, i) { s.classList.toggle('past', i < passed); });
+    sts.forEach(function (s, i) { s.classList.toggle('past', i < passed && !s.classList.contains('on')); });
     var tr = route.querySelector('.train');
     if (!tr || idx < 0) return;
     if (!tr.querySelector('.smoke')) {
@@ -113,7 +113,7 @@ function attachReset(el, gd) {
       var d = sts[i].querySelector('.dot');
       return d.offsetLeft + d.offsetWidth / 2 - half;
     }
-    var to = box(idx), prev = KEYS.indexOf(prevKey);
+    var to = box(idx), prev = prevIdx;
     var move = !!animate && !slowMotion() && prev >= 0 && prev < sts.length && prev !== idx;
     tr.style.transition = 'none';
     tr.style.left = (move ? box(prev) : to) + 'px';
@@ -128,8 +128,14 @@ function attachReset(el, gd) {
   }
 
   function go(key, push) {
+    if (key === 'data') key = 'home';
     if (!key || KEYS.indexOf(key) < 0) return;
     var prevKey = current, first = !booted;
+    var prevSec = document.querySelector('.station.on'), prevIdx = -1;
+    if (prevSec) {
+      var pst = prevSec.querySelectorAll('.route .st');
+      for (var pi = 0; pi < pst.length; pi++) if (pst[pi].classList.contains('on')) prevIdx = pi;
+    }
     booted = true;
     current = key;
     document.querySelectorAll('.station').forEach(function (s) { s.classList.toggle('on', s.dataset.key === key); });
@@ -139,10 +145,10 @@ function attachReset(el, gd) {
     if (key === 'tools' && window.__primePy) window.__primePy();
     if (key === 'docs') primeDocs();
     if (push !== false && history.replaceState) history.replaceState(null, '', '#' + key);
-    railTrain(prevKey, key, !first);
+    railTrain(prevIdx, key, !first);
   }
 
-  window.addEventListener('resize', function () { railTrain(current, current, false); });
+  window.addEventListener('resize', function () { railTrain(-1, current, false); });
 
   document.addEventListener('click', function (e) {
     var nav = e.target.closest('[data-go]');
