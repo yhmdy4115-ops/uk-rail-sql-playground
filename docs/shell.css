@@ -641,5 +641,4 @@ html:has(.dview:fullscreen){overflow:hidden}
 /* a live view is one screenful: no inner scrollbar, and the page scroll is the page's own */
 .dview-stage:has(.dview-panel[data-panel="live"]:not([hidden])){max-height:none;overflow:hidden}
 .dview-panel[data-panel="live"]{max-height:none;overflow:visible}
-/* a real gap between the Power BI page buttons, whose boxes are drawn edge to edge */
-.lvvis.lvbtn{border-left:6px solid #0B172F !important}
+
