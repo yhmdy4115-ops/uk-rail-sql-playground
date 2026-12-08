@@ -798,7 +798,17 @@
         if (sheet.type !== 'kpi' && sheet.type !== 'legend') {
           el.classList.add('ukr-clickable');
           el.addEventListener('click', function (ev) {
-            var node = ev.target.closest('[data-pairs]');
+            var node = ev.target.closest && ev.target.closest('[data-pairs]');
+            if (!node) {
+              /* the value labels are drawn on top of the bars, so a click that lands
+                 on a label used to hit nothing. Look through the ink to the mark
+                 underneath, so clicking a bar's number selects that bar. */
+              var stack = document.elementsFromPoint ? document.elementsFromPoint(ev.clientX, ev.clientY) : [];
+              for (var si = 0; si < stack.length; si++) {
+                var under = stack[si].closest && stack[si].closest('[data-pairs]');
+                if (under) { node = under; break; }
+              }
+            }
             if (!node) return;
             var pairs = JSON.parse(node.getAttribute('data-pairs'));
             if (!pairs || !pairs.length) return;   /* an empty selection must not blank the dashboard */
