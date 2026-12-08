@@ -188,7 +188,7 @@
   function sheet04() {
     var fig = f(), body = [], sum = 0;
     fig.april.forEach(function (v, i) {
-      var d = '2024-04-' + (i + 1 < 10 ? '0' : '') + (i + 1);
+      var d = '2024-01-' + (i + 1 < 10 ? '0' : '') + (i + 1);
       body.push([d, int(v)]); sum += v;
     });
     var t = pivot(['Row Labels', 'Sum of Price'], body, { total: ['Grand Total', int(sum)] });
@@ -199,6 +199,12 @@
   function sheet05() {
     var fig = f(), d = dict(), body = [], sum = 0;
     fig.status.forEach(function (v, i) { body.push([d.status[i], int(v)]); sum += v; });
+    /* the workbook's own row order on this pivot: Cancelled, Delayed, On Time */
+    var ord = ['Cancelled', 'Delayed', 'On Time'];
+    body.sort(function (a, b) {
+      var i = ord.indexOf(a[0]), j = ord.indexOf(b[0]);
+      return (i < 0 ? 99 : i) - (j < 0 ? 99 : j);
+    });
     var t = pivot(['Row Labels', 'Count of Transaction ID'], body, { total: ['Grand Total', int(sum)] });
     return page('05_Pivot_Journey_Status', '', t, 'chart4');
   }
