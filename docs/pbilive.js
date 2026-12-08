@@ -122,15 +122,10 @@
 
   /* the .pbix stores font sizes in points; the canvas is laid out in pixels */
   var PT = 1.2;
-  /* The page fills the frame it sits in: x and y are mapped separately, so the
-     grids, the card heights and the chart areas grow into the space instead of
-     sitting inside a fixed canvas. Type follows the smaller of the two ratios,
-     so nothing is stretched. */
-  var FSX = 1, FSY = 1, FS = 1, IN_RENDER = false;
   function px(v, dflt) {
     var n = Number(v);
     if (!isFinite(n) || n <= 0) n = dflt;
-    return Math.round(n * PT * FS);
+    return Math.round(n * PT);
   }
   function off(x) { return x === false || x === 'false' || x === 0 || x === '0'; }
   function cl(v, dflt, max) { return Math.min(px(v, dflt), max); }
@@ -233,12 +228,10 @@
     root.querySelectorAll('.lvtxt').forEach(function (el) {
       var host = el.parentNode;
       var guard = 0;
-      while ((el.scrollWidth > host.clientWidth + 1 || el.scrollHeight > host.clientHeight + 1) && guard < 26) {
-        var own = parseFloat(el.style.fontSize) || 0;
-        if (own) el.style.fontSize = Math.max(7, Math.round(own * 0.92)) + 'px';
+      while (el.scrollWidth > host.clientWidth && guard < 26) {
         el.querySelectorAll('span').forEach(function (sp) {
           var f = parseFloat(sp.style.fontSize) || 14;
-          sp.style.fontSize = Math.max(7, Math.round(f * 0.92)) + 'px';
+          sp.style.fontSize = Math.max(9, Math.round(f * 0.92)) + 'px';
         });
         guard++;
       }
@@ -249,39 +242,30 @@
     if (!HOST) return;
     var stage = HOST.querySelector('#lvstage'), canvas = HOST.querySelector('#lvcanvas');
     var p = page();
-    var availW = stage.clientWidth || p.w;
-    var availH = p.h;
+    var k = stage.clientWidth / p.w;
+    /* the whole page has to fit the screen height, so opening a Live view never
+       needs a vertical scroll, in the page or in fullscreen */
     var dv = HOST.closest('.dview');
     if (dv) {
       var foot = HOST.querySelector('.lvfoot');
       var chrome = stage.getBoundingClientRect().top - dv.getBoundingClientRect().top;
-      var a = window.innerHeight - chrome - (foot ? foot.offsetHeight : 0) - 10;
-      if (a > 160) availH = a;
+      var avail = window.innerHeight - chrome - (foot ? foot.offsetHeight : 0) - 10;
+      if (avail > 160) k = Math.min(k, avail / p.h);
     }
-    var sx = availW / p.w, sy = availH / p.h;
-    var changed = Math.abs(sx - FSX) > 0.002 || Math.abs(sy - FSY) > 0.002;
-    FSX = sx; FSY = sy; FS = Math.min(sx, sy);
-    canvas.style.transform = 'none';
-    canvas.style.left = '0px';
-    canvas.style.width = Math.round(p.w * sx) + 'px';
-    canvas.style.height = Math.round(p.h * sy) + 'px';
-    stage.style.height = Math.round(p.h * sy) + 'px';
-    /* the visuals are laid out in frame pixels, so a new frame size means a new
-       layout pass rather than a bigger magnifying glass */
-    if (changed && !IN_RENDER) {
-      IN_RENDER = true;
-      render();
-      IN_RENDER = false;
-    }
+    canvas.style.transform = 'scale(' + k + ')';
+    /* the fitted page is centred in the stage, so the leftover width splits evenly
+       instead of stacking up as dead space on the right */
+    canvas.style.left = Math.max(0, Math.round((stage.clientWidth - p.w * k) / 2)) + 'px';
+    stage.style.height = Math.round(p.h * k) + 'px';
   }
 
   function box(v) {
     var d = document.createElement('div');
     d.className = 'lvvis';
-    d.style.left = (v.x * FSX) + 'px';
-    d.style.top = (v.y * FSY) + 'px';
-    d.style.width = (v.w * FSX) + 'px';
-    d.style.height = (v.h * FSY) + 'px';
+    d.style.left = v.x + 'px';
+    d.style.top = v.y + 'px';
+    d.style.width = v.w + 'px';
+    d.style.height = v.h + 'px';
     d.style.zIndex = String(v.z || 1);
     return d;
   }
@@ -390,12 +374,12 @@
         var el = document.createElement('div');
         if (!line.length) { el.innerHTML = '&nbsp;'; wrap.appendChild(el); return; }
         var lineMax = line.reduce(function (a, r) { return Math.max(a, Number(r.size) || 0); }, 0);
-        el.style.fontSize = Math.round(lineMax * 0.773 * FS) + 'px';
+        el.style.fontSize = Math.round(lineMax * 0.773) + 'px';
         el.style.lineHeight = '1.22';
         line.forEach(function (r) {
           var sp = document.createElement('span');
           sp.textContent = r.v;
-          sp.style.fontSize = Math.round((Number(r.size) || lineMax) * 0.773 * FS) + 'px';
+          sp.style.fontSize = Math.round((Number(r.size) || lineMax) * 0.773) + 'px';
           sp.style.color = r.color || '#fff';
           sp.style.fontWeight = r.bold ? '700' : '400';
           el.appendChild(sp);
@@ -517,7 +501,6 @@
 
   function drawTable(d, v) {
     chrome(d, v);
-    d.style.setProperty('--lvtbl-f', String(FS));
     var vf = visualFilterSQL(v);
     var rowsHtml = '';
     (v.roles.Values || []).forEach(function (f) {
@@ -658,10 +641,6 @@
     if (kind === 'pie') data = data.filter(function (r) { return (Number(r[ys[0]]) || 0) !== 0; });
     var labels = { displayModeBar: false, responsive: true };
     var traces = [], layout = JSON.parse(JSON.stringify(PLOTBASE));
-    /* plot chrome follows the same scale as the page, so axis text and margins
-       do not stay at design size in a smaller frame */
-    layout.font.size = Math.round((layout.font.size || 12) * FS);
-    if (layout.margin) layout.margin = { l: Math.round(44 * FS), r: Math.round(16 * FS), t: Math.round(8 * FS), b: Math.round(34 * FS) };
 
     var horiz = (v.t === 'clusteredBarChart' || v.t === 'barChart');
     layout.xaxis = { color: v.catColor, tickfont: { size: cl(v.catSize, 12, 17), color: v.catColor }, linecolor: 'rgba(255,255,255,.18)', gridcolor: 'rgba(255,255,255,0)', zeroline: false, automargin: true };
@@ -680,12 +659,12 @@
       var vals = data.map(function (r) { return r[ys[0]]; });
       var colors = data.map(function (r, i) { return catColor(v, r.k, i === 0 ? (v.fillDefault || '#40BBED') : ['#40BBED', '#1F6FBF', '#F2B134', '#34C77B', '#FF5A6A'][i % 5]); });
       traces.push({
-        type: 'pie', hole: 0.62, domain: (v.w * FSX) < 330 ? { x: [0.03, 0.97], y: [0.03, 0.97] } : { x: v.w < 520 ? [0.26, 0.66] : [0.20, 0.62], y: [0.05, 0.95] }, labels: data.map(function (r) { return r.k; }), values: vals,
+        type: 'pie', hole: 0.62, domain: { x: v.w < 520 ? [0.26, 0.66] : [0.20, 0.62], y: [0.05, 0.95] }, labels: data.map(function (r) { return r.k; }), values: vals,
         marker: { colors: colors, line: { color: '#12294A', width: 4 } },
-        textinfo: 'text', textposition: ((v.w * FSX) < 330 ? 'inside' : 'outside'), sort: false,
+        textinfo: 'text', textposition: 'outside', sort: false,
         text: data.map(function (r) { var vv = r[ys[0]] || 0; var tt = vals.reduce(function (a, b) { return a + (b || 0); }, 0);
           return shortNum(vv) + ' (' + (100 * vv / (tt || 1)).toFixed(2) + '%)'; }),
-        textfont: { size: (v.w * FSX) < 330 ? Math.max(7, Math.round(10 * FS)) : (v.w < 520 ? 11 : cl(v.labelSize, 13, 15)), color: v.labelColor || '#EAF1FA' },
+        textfont: { size: v.w < 520 ? 11 : cl(v.labelSize, 13, 15), color: v.labelColor || '#EAF1FA' },
         hovertemplate: '%{label}<br>' + esc(ys[0]) + ' %{value:,.0f}<extra></extra>'
       });
       layout.margin = { l: 4, r: 4, t: 4, b: 4 };
@@ -696,8 +675,8 @@
 
       var mm2 = M[ys[0]];
       if (layout.annotations) layout.annotations.push({
-        text: '<b>' + (mm2 && mm2.kind === 'money' ? fmt('money', tot) : shortNum(tot)) + '</b><br><span style="font-size:' + Math.round(10 * FS) + 'px;color:#A9C4E8">' + esc(ys[0]) + '</span>',
-        showarrow: false, font: { size: Math.round(17 * FS), color: '#EAF1FA' }
+        text: '<b>' + (mm2 && mm2.kind === 'money' ? fmt('money', tot) : shortNum(tot)) + '</b><br><span style="font-size:10px;color:#A9C4E8">' + esc(ys[0]) + '</span>',
+        showarrow: false, font: { size: 17, color: '#EAF1FA' }
       });
     } else if (kind === 'line') {
       ys.forEach(function (n, i) {
