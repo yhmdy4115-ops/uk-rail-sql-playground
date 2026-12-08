@@ -112,6 +112,15 @@
     var maxH = Math.max.apply(null, f.hours), minH = Math.min.apply(null, f.hours);
     f.hoursPeak = f.hours.map(function (v) { return v === maxH ? v : 0; });
     f.hoursLow = f.hours.map(function (v) { return v === minH ? v : 0; });
+    /* the second-best hour is a peak too: 6am sits one journey behind the 6pm peak,
+       and he asked for that point to carry the same callout. His own workbook labels
+       only the single highest point, so this one is an addition on his request. */
+    var peakIdx = f.hours.indexOf(maxH);
+    var secondH = f.hours.slice().sort(function (a, b) { return b - a; })[1];
+    var secondIdx = f.hours.indexOf(secondH);
+    f.hoursPeak2 = f.hours.map(function (v, i) {
+      return (i === secondIdx && i !== peakIdx) ? v : 0;
+    });
     // chart7 - revenue by class & ticket type, sorted descending (sheet order: class x Off-Peak/Anytime/Advance)
     var order = ['Off-Peak', 'Anytime', 'Advance'], combos = [];
     DATA.dict.class.forEach(function (c, ci) {
@@ -222,6 +231,8 @@
         valueSeries: [
           { kind: 'line', color: '#2ed3b7', width: 2.25, marker: { size: 4, color: '#2ed3b7' }, values: f.hours },
           { kind: 'line', line: false, color: '#ffb020', values: f.hoursPeak,
+            label: { fmt: '"Peak "#,##0" \u25bc";;', color: '#ffb020', weight: 700, size: 12, pos: 't' } },
+          { kind: 'line', line: false, color: '#ffb020', values: f.hoursPeak2,
             label: { fmt: '"Peak "#,##0" \u25bc";;', color: '#ffb020', weight: 700, size: 12, pos: 't' } },
           { kind: 'line', line: false, color: '#f26b6b', values: f.hoursLow,
             label: { fmt: '"\u25b2 Low "#,##0;;', color: '#f26b6b', weight: 700, size: 12, pos: 't' } },
