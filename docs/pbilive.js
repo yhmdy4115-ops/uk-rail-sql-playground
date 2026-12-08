@@ -234,9 +234,11 @@
       var host = el.parentNode;
       var guard = 0;
       while ((el.scrollWidth > host.clientWidth + 1 || el.scrollHeight > host.clientHeight + 1) && guard < 26) {
+        var own = parseFloat(el.style.fontSize) || 0;
+        if (own) el.style.fontSize = Math.max(7, Math.round(own * 0.92)) + 'px';
         el.querySelectorAll('span').forEach(function (sp) {
           var f = parseFloat(sp.style.fontSize) || 14;
-          sp.style.fontSize = Math.max(9, Math.round(f * 0.92)) + 'px';
+          sp.style.fontSize = Math.max(7, Math.round(f * 0.92)) + 'px';
         });
         guard++;
       }
@@ -678,12 +680,12 @@
       var vals = data.map(function (r) { return r[ys[0]]; });
       var colors = data.map(function (r, i) { return catColor(v, r.k, i === 0 ? (v.fillDefault || '#40BBED') : ['#40BBED', '#1F6FBF', '#F2B134', '#34C77B', '#FF5A6A'][i % 5]); });
       traces.push({
-        type: 'pie', hole: 0.62, domain: { x: v.w < 520 ? [0.26, 0.66] : [0.20, 0.62], y: [0.05, 0.95] }, labels: data.map(function (r) { return r.k; }), values: vals,
+        type: 'pie', hole: 0.62, domain: (v.w * FSX) < 330 ? { x: [0.03, 0.97], y: [0.03, 0.97] } : { x: v.w < 520 ? [0.26, 0.66] : [0.20, 0.62], y: [0.05, 0.95] }, labels: data.map(function (r) { return r.k; }), values: vals,
         marker: { colors: colors, line: { color: '#12294A', width: 4 } },
-        textinfo: 'text', textposition: 'outside', sort: false,
+        textinfo: 'text', textposition: ((v.w * FSX) < 330 ? 'inside' : 'outside'), sort: false,
         text: data.map(function (r) { var vv = r[ys[0]] || 0; var tt = vals.reduce(function (a, b) { return a + (b || 0); }, 0);
           return shortNum(vv) + ' (' + (100 * vv / (tt || 1)).toFixed(2) + '%)'; }),
-        textfont: { size: v.w < 520 ? 11 : cl(v.labelSize, 13, 15), color: v.labelColor || '#EAF1FA' },
+        textfont: { size: (v.w * FSX) < 330 ? Math.max(7, Math.round(10 * FS)) : (v.w < 520 ? 11 : cl(v.labelSize, 13, 15)), color: v.labelColor || '#EAF1FA' },
         hovertemplate: '%{label}<br>' + esc(ys[0]) + ' %{value:,.0f}<extra></extra>'
       });
       layout.margin = { l: 4, r: 4, t: 4, b: 4 };
