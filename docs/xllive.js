@@ -67,6 +67,25 @@
     });
   }
 
+  /* how many slicers are off their (All) default on the sheet that has them */
+  function filteredCount() {
+    if (!dash || !dash.getFilter) return 0;
+    var f = dash.getFilter() || {}, n = 0;
+    Object.keys(f).forEach(function (k) { if (f[k] && f[k] !== 'All') n++; });
+    return n;
+  }
+
+  function syncBar() {
+    if (!HOST) return;
+    var n = filteredCount();
+    var rb = HOST.querySelector('#xlreset');
+    if (rb) { rb.disabled = n === 0; rb.classList.toggle('is-on', n > 0); }
+    var note = HOST.querySelector('#xlnote');
+    if (note) note.textContent = n
+      ? 'filtered: ' + n + ' slicer' + (n > 1 ? 's' : '')
+      : 'original view';
+  }
+
   function show(name) {
     current = name;
     var bar = HOST.querySelector('#xlbar');
@@ -81,7 +100,15 @@
       host.style.height = Math.round(wpx * 925 / 2025 + 18) + 'px';
       var d = document.createElement('div');
       host.appendChild(d);
-      if (window.UKRailDashboard) dash = window.UKRailDashboard.mount(d, { fit: true, imgBase: BASE + 'img/' });
+      if (window.UKRailDashboard) {
+        dash = window.UKRailDashboard.mount(d, {
+          fit: true,
+          imgBase: BASE + 'img/',
+          /* the workbook's own rail buttons open the sheet that holds their pivot */
+          onNav: function (name) { show(name); }
+        });
+        if (dash && dash.onChange) dash.onChange(syncBar);
+      }
     } else if (window.UKRailSheets) {
       window.UKRailSheets.render(name, host);
       /* the pivot sheets draw the workbook's own nav icons with paths relative to the
@@ -91,6 +118,7 @@
         if (src.indexOf('img/') === 0) i.setAttribute('src', BASE + src);
       });
     }
+    syncBar();
   }
 
   function build(panel) {
@@ -100,12 +128,16 @@
     panel.innerHTML =
       '<div class="tblwrap">' +
       '<div class="tblbar-row"><div class="tblbar" id="xlbar"></div>' +
+      '<span class="lvtop-note" id="xlnote" aria-live="polite">original view</span>' +
       '<button class="lvreset" id="xlreset" type="button">Reset</button></div>' +
       '<div class="tblhost xlhost" id="xlhost"><div class="lvnote">opening the workbook\u2026</div></div>' +
       '<div class="lvfoot"><span class="lvhonest">Live rebuild by this site from its own data, laid out from the .xlsx. ' +
       'Not Excel running here.</span></div>' +
       '</div>';
-    panel.querySelector('#xlreset').addEventListener('click', function () { show(current); });
+    panel.querySelector('#xlreset').addEventListener('click', function () {
+      if (dash && dash.reset) dash.reset(); else show(current);
+      syncBar();
+    });
     ensureLoaded().then(function () {
       /* the sheets module mounts its own hidden dashboard with a relative img base;
          point every mount at the bundle folder so nothing requests /img/ */

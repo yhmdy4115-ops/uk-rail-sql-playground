@@ -207,7 +207,10 @@
     var all = bar.querySelector('[data-clr-all]');
     if (all) all.addEventListener('click', function () { S.filters = {}; render(); });
     var rb = HOST.querySelector('#lvreset');
-    if (rb) rb.classList.toggle('is-on', keys.length > 0);
+    if (rb) {
+      rb.classList.toggle('is-on', keys.length > 0);
+      rb.disabled = keys.length === 0;   /* nothing to clear: the button reads as inactive */
+    }
     var note = HOST.querySelector('#lvtopnote');
     if (note) note.textContent = keys.length
       ? 'cross-filtered: ' + keys.length + ' selection' + (keys.length > 1 ? 's' : '')
@@ -826,7 +829,7 @@
     boot().then(function () {
       panel.innerHTML =
         '<div class="lvhost">' +
-        '<div class="lvtop"><span class="lvtop-note" id="lvtopnote">original view</span>' +
+        '<div class="lvtop"><span class="lvtop-note" id="lvtopnote" aria-live="polite">original view</span>' +
         '<button class="lvreset" id="lvreset" type="button">Reset</button></div>' +
         '<div class="lvstage" id="lvstage"><div class="lvcanvas" id="lvcanvas"></div></div>' +
         '<div class="lvfoot"><div class="lvchips" id="lvchips"></div>' +

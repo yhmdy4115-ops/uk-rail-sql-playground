@@ -69,6 +69,32 @@
     });
   }
 
+  /* how many selections the current dashboard is carrying: one cross-filter plus
+     each quick filter that is not at its default */
+  function filteredCount() {
+    var host = HOST && HOST.querySelector('#tblhost');
+    var el = host && host.querySelector('[data-ukrail-dashboard]');
+    var st = el && el.ukrail && el.ukrail.state;
+    if (!st) return 0;
+    var n = st.cross ? 1 : 0;
+    Object.keys(st.quick || {}).forEach(function (k) {
+      var f = st.quick[k];
+      if (f && ((f.range && f.range.length) || (f.set && Object.keys(f.set).length))) n++;
+    });
+    return n;
+  }
+
+  function syncBar() {
+    if (!HOST) return;
+    var n = filteredCount();
+    var rb = HOST.querySelector('#tblreset');
+    if (rb) { rb.disabled = n === 0; rb.classList.toggle('is-on', n > 0); }
+    var note = HOST.querySelector('#tblnote');
+    if (note) note.textContent = n
+      ? 'cross-filtered: ' + n + ' selection' + (n > 1 ? 's' : '')
+      : 'original view';
+  }
+
   function show(id) {
     current = id;
     var bar = HOST.querySelector('#tblbar');
@@ -79,12 +105,14 @@
       var el = document.createElement('div');
       host.appendChild(el);
       if (window.UKRAIL && window.UKRAIL.mountStory) window.UKRAIL.mountStory(el);
+      syncBar();
       return;
     }
     var d = document.createElement('div');
     d.setAttribute('data-ukrail-dashboard', id);
     host.appendChild(d);
     if (window.UKRAIL && window.UKRAIL.mountAll) window.UKRAIL.mountAll();
+    syncBar();
   }
 
   function build(panel) {
@@ -94,12 +122,16 @@
     panel.innerHTML =
       '<div class="tblwrap">' +
       '<div class="tblbar-row"><div class="tblbar" id="tblbar"></div>' +
+      '<span class="lvtop-note" id="tblnote" aria-live="polite">original view</span>' +
       '<button class="lvreset" id="tblreset" type="button">Reset</button></div>' +
       '<div class="tblhost" id="tblhost"><div class="lvnote">opening the workbook\u2026</div></div>' +
       '<div class="lvfoot"><span class="lvhonest">Live rebuild by this site from its own data, laid out from the .twbx. ' +
       'Not Tableau running here.</span></div>' +
       '</div>';
     panel.querySelector('#tblreset').addEventListener('click', function () { show(current); });
+    /* the engine fires ukrail-draw on every redraw, so the caption and the dimmed
+       Reset follow the dashboard's real filter state instead of a guess */
+    panel.addEventListener('ukrail-draw', syncBar);
     pills(panel.querySelector('#tblbar'));
     ensureLoaded().then(function () {
       show(current);

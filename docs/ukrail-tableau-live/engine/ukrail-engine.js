@@ -813,6 +813,9 @@
 
       if (state.cross || Object.keys(state.quick).length) canvas.appendChild(resetChip());
       scaleCanvas();
+      /* tell the page shell what this dashboard is carrying, so the Reset caption
+         and the button's active/inactive state are never out of date */
+      try { root.dispatchEvent(new CustomEvent('ukrail-draw', { bubbles: true })); } catch (e) {}
     }
 
     function resetChip() {

@@ -308,6 +308,19 @@
     NAV.forEach(function (name, i) {
       var b = div('ukr-nav-btn', box(43.87, NAV_Y[i], 199, 48), rootEl);
       b.textContent = name;
+      /* in the workbook these eight shapes are navigation buttons: each opens the
+         sheet that holds its pivot. On the site they do the same, in the same place,
+         instead of being painted shapes with nothing behind them. */
+      if (opts.onNav) {
+        b.classList.add('is-nav');
+        b.setAttribute('role', 'button');
+        b.setAttribute('tabindex', '0');
+        b.setAttribute('aria-label', 'open ' + name.replace(/_/g, ' '));
+        b.addEventListener('click', function (ev) { ev.stopPropagation(); opts.onNav(name); });
+        b.addEventListener('keydown', function (ev) {
+          if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); opts.onNav(name); }
+        });
+      }
       var ic = div('ukr-nav-icon', box(3, NAV_Y[i] + 4, 40, 40), rootEl);
       var ii = document.createElement('img');
       ii.src = (opts.imgBase === undefined ? SCRIPT_BASE + 'img/' : opts.imgBase) + 'nav-' + name.slice(0, 2) + '.png';

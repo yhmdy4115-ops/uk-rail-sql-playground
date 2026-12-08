@@ -131,6 +131,9 @@
   white-space: nowrap;
   cursor: default;
 }
+.ukr-nav-btn.is-nav { cursor: pointer; }
+.ukr-nav-btn.is-nav:hover { background: #24407f; border-color: #3a559a; }
+.ukr-nav-btn.is-nav:focus-visible { outline: 2px solid #E88B1A; outline-offset: 2px; }
 .ukr-nav-icon { position: absolute; }
 .ukr-nav-icon img { width: 100%; height: 100%; object-fit: contain; display: block; }
 
