@@ -621,6 +621,9 @@ a.dlink:hover, .dlink:hover { color:#FFB454; border-bottom-color:#FFB454; }
 .pagenav{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:14px}
 .xlbar-row{flex-wrap:nowrap;align-items:center;gap:10px;padding:8px 2px 2px;border-top:1px solid rgba(255,255,255,.07);margin-top:8px}
 .xlbar-row .tblbar{flex:1 1 auto;display:flex;flex-wrap:nowrap;gap:6px;overflow-x:auto;scrollbar-width:thin;padding-bottom:2px}
+/* the sheet strip stays in sight while a pivot sheet is open, so every pivot is one
+   click away from the dashboard instead of a scroll away */
+.xlbar-row{position:sticky;bottom:0;z-index:6;background:#070C18;padding:6px 0 8px;border-top:1px solid rgba(255,255,255,.07)}
 .xlbar-row .tbl-pill{font-size:9.5px;padding:2px 6px;white-space:nowrap;border-radius:6px}
 .xlbar-row .lvtop-note{margin:0;line-height:1.2}
 .xlbar-row .lvreset{margin-top:0;padding:4px 11px;font-size:11px}

@@ -179,8 +179,17 @@
       var s = E.format(pt.value, lab.fmt);
       if (s === '') return;
       var anchor = 'middle', bx = pt.x, by = pt.y;
-      if (lab.pos === 'outEnd') { anchor = 'start'; bx = pt.x + 4; }
-      else if (lab.pos === 'inEnd') { anchor = 'end'; bx = pt.x - 4; }
+      /* outEnd/inEnd are the horizontal-bar convention (label past the bar's end). On a
+         vertical column chart the same setting means above or inside the top of the
+         column, still centred on it, so the label never drifts off its column. */
+      var vertical = cfg.dir !== 'h';
+      if (lab.pos === 'outEnd') {
+        if (vertical) { anchor = 'middle'; by = pt.y - 7; }
+        else { anchor = 'start'; bx = pt.x + 4; }
+      } else if (lab.pos === 'inEnd') {
+        if (vertical) { anchor = 'middle'; by = pt.y + 13; }
+        else { anchor = 'end'; bx = pt.x - 4; }
+      }
       else if (lab.pos === 'r') { anchor = 'start'; bx = pt.x + 6; }
       else if (lab.pos === 'l') { anchor = 'end'; bx = pt.x - 6; }
       else if (lab.pos === 't') { by = pt.y - 7; }
@@ -279,7 +288,7 @@
             barPath(svg, x, p.y + p.h - hgt, bwV - 1, hgt, s.colors ? s.colors[i] : s.color, 0);
             pts.push({ x: x + bwV / 2, y: p.y + p.h - hgt, value: v });
           });
-          if (s.label) drawLabels(svg, pts, { label: s.label });
+          if (s.label) drawLabels(svg, pts, { label: s.label, dir: cfg.dir });
         });
         (cfg.valueSeries || []).forEach(function (s) {
           pointSeries(svg, {
