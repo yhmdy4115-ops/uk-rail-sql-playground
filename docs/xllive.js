@@ -174,5 +174,9 @@
     });
   }
 
-  window.XLLive = { build: build };
+  /* warm the bundle in the background: the presenter opens the Tools stop long
+     before he clicks this tool, so let the files arrive in the meantime */
+  function warm() { try { ensureLoaded().catch(function () { }); } catch (e) { } }
+
+  window.XLLive = { build: build, warm: warm };
 })();

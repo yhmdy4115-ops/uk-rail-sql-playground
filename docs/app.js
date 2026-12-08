@@ -127,6 +127,17 @@ function attachReset(el, gd) {
     });
   }
 
+  /* Pull the Tableau and Excel live bundles in the background as soon as the Tools
+     stop opens, so the first click on either tool is instant instead of waiting on a
+     megabyte of data. Nothing in here may throw or hold up the page: a failed warm-up
+     is silent, and the viewer retries when it is actually opened. */
+  function warmViewers() {
+    window.setTimeout(function () {
+      try { if (window.TBLive && window.TBLive.warm) window.TBLive.warm(); } catch (e) { }
+      try { if (window.XLLive && window.XLLive.warm) window.XLLive.warm(); } catch (e) { }
+    }, 800);
+  }
+
   function go(key, push) {
     if (key === 'data') key = 'home';
     if (!key || KEYS.indexOf(key) < 0) return;
@@ -143,6 +154,7 @@ function attachReset(el, gd) {
     window.scrollTo({ top: 0, behavior: 'auto' });
     chartsFor(key);
     if (key === 'tools' && window.__primePy) window.__primePy();
+    if (key === 'tools') warmViewers();
     if (key === 'docs') primeDocs();
     if (push !== false && history.replaceState) history.replaceState(null, '', '#' + key);
     railTrain(prevIdx, key, !first);
