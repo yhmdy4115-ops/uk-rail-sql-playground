@@ -598,3 +598,15 @@ a.dlink:hover, .dlink:hover { color:#FFB454; border-bottom-color:#FFB454; }
 .tbl-pill.on{background:#E88B1A;border-color:#E88B1A;color:#0B172F}
 .tblhost{min-height:320px;background:#0B172F;border-radius:10px;overflow:hidden}
 .xlhost{overflow:auto}
+
+/* reset control above every live dashboard */
+.lvtop{display:flex;align-items:center;gap:10px;padding:6px 2px 8px}
+.lvtop-note{font-size:11.5px;color:#7C8FA8;margin-right:auto}
+.lvreset{font-family:inherit;font-size:12.5px;font-weight:600;letter-spacing:.2px;padding:6px 15px;border-radius:8px;
+ border:1px solid rgba(232,139,26,.5);background:rgba(232,139,26,.1);color:#F2C286;cursor:pointer}
+.lvreset:hover{background:rgba(232,139,26,.2);color:#FFD9A8}
+.lvreset.is-on{border-color:#E88B1A;background:#E88B1A;color:#0B172F}
+.lvreset.is-on:hover{filter:brightness(1.08)}
+.tblbar-row{display:flex;align-items:flex-start;gap:12px}
+.tblbar-row .tblbar{flex:1 1 auto}
+.tblbar-row .lvreset{flex:0 0 auto;margin-top:12px}

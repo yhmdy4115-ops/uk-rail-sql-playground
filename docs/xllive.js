@@ -99,11 +99,13 @@
     HOST = panel;
     panel.innerHTML =
       '<div class="tblwrap">' +
-      '<div class="tblbar" id="xlbar"></div>' +
+      '<div class="tblbar-row"><div class="tblbar" id="xlbar"></div>' +
+      '<button class="lvreset" id="xlreset" type="button">Reset</button></div>' +
       '<div class="tblhost xlhost" id="xlhost"><div class="lvnote">opening the workbook\u2026</div></div>' +
       '<div class="lvfoot"><span class="lvhonest">Live rebuild by this site from its own data, laid out from the .xlsx. ' +
       'Not Excel running here.</span></div>' +
       '</div>';
+    panel.querySelector('#xlreset').addEventListener('click', function () { show(current); });
     ensureLoaded().then(function () {
       /* the sheets module mounts its own hidden dashboard with a relative img base;
          point every mount at the bundle folder so nothing requests /img/ */

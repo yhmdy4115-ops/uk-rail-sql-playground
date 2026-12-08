@@ -801,6 +801,7 @@
             var node = ev.target.closest('[data-pairs]');
             if (!node) return;
             var pairs = JSON.parse(node.getAttribute('data-pairs'));
+            if (!pairs || !pairs.length) return;   /* an empty selection must not blank the dashboard */
             var same = state.cross && state.cross.sheet === sheet.id &&
               JSON.stringify(state.cross.pairs) === JSON.stringify(pairs);
             state.cross = same ? null : { pairs: pairs, sheet: sheet.id };

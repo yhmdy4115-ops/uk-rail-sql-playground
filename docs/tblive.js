@@ -93,11 +93,13 @@
     HOST = panel;
     panel.innerHTML =
       '<div class="tblwrap">' +
-      '<div class="tblbar" id="tblbar"></div>' +
+      '<div class="tblbar-row"><div class="tblbar" id="tblbar"></div>' +
+      '<button class="lvreset" id="tblreset" type="button">Reset</button></div>' +
       '<div class="tblhost" id="tblhost"><div class="lvnote">opening the workbook\u2026</div></div>' +
       '<div class="lvfoot"><span class="lvhonest">Live rebuild by this site from its own data, laid out from the .twbx. ' +
       'Not Tableau running here.</span></div>' +
       '</div>';
+    panel.querySelector('#tblreset').addEventListener('click', function () { show(current); });
     pills(panel.querySelector('#tblbar'));
     ensureLoaded().then(function () {
       show(current);

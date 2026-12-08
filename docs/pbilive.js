@@ -163,12 +163,17 @@
   function filterActive(k) { return !!(S.filters[k] && S.filters[k].length); }
 
   function toggle(k, v) {
+    /* a click on empty space inside a chart can arrive with no member; an empty
+       member would filter the page down to nothing, so it is ignored */
+    if (v === undefined || v === null || v === '' || v === 'undefined' || v === 'null') return;
     var cur = S.filters[k] || [];
     var i = cur.indexOf(v);
     if (i >= 0) cur.splice(i, 1); else cur.push(v);
     if (cur.length) S.filters[k] = cur; else delete S.filters[k];
     render();
   }
+
+  function resetAll() { S.filters = {}; S.hi = null; render(); }
 
   /* ---------- page shell ---------- */
   function page() { return LIVE.pages[PAGE]; }
@@ -181,7 +186,11 @@
     canvas.style.height = p.h + 'px';
     canvas.innerHTML = '';
     fit();
-    p.visuals.forEach(function (v) { canvas.appendChild(drawVisual(v, p)); });
+    p.visuals.forEach(function (v) {
+      /* one broken visual must not abort the whole page: the chips and the Reset
+         button are updated after this loop, and they are the way back */
+      try { canvas.appendChild(drawVisual(v, p)); } catch (err) { if (window.console) console.error('visual', v.id || '', err); }
+    });
     requestAnimationFrame(function () { resizePlots(canvas); fitText(canvas); });
     // chips
     var bar = HOST.querySelector('#lvchips');
@@ -197,6 +206,12 @@
     });
     var all = bar.querySelector('[data-clr-all]');
     if (all) all.addEventListener('click', function () { S.filters = {}; render(); });
+    var rb = HOST.querySelector('#lvreset');
+    if (rb) rb.classList.toggle('is-on', keys.length > 0);
+    var note = HOST.querySelector('#lvtopnote');
+    if (note) note.textContent = keys.length
+      ? 'cross-filtered: ' + keys.length + ' selection' + (keys.length > 1 ? 's' : '')
+      : 'original view';
   }
 
   function resizePlots(root) {
@@ -811,11 +826,14 @@
     boot().then(function () {
       panel.innerHTML =
         '<div class="lvhost">' +
+        '<div class="lvtop"><span class="lvtop-note" id="lvtopnote">original view</span>' +
+        '<button class="lvreset" id="lvreset" type="button">Reset</button></div>' +
         '<div class="lvstage" id="lvstage"><div class="lvcanvas" id="lvcanvas"></div></div>' +
         '<div class="lvfoot"><div class="lvchips" id="lvchips"></div>' +
         '<div class="lvhonest">Live rebuild by this site from its own warehouse, laid out from the .pbix. ' +
         'Not Power BI running here.</div></div>' +
         '</div>';
+      panel.querySelector('#lvreset').addEventListener('click', resetAll);
       render();
       window.addEventListener('resize', fit);
     }).catch(function (e) {
