@@ -243,12 +243,14 @@
     var stage = HOST.querySelector('#lvstage'), canvas = HOST.querySelector('#lvcanvas');
     var p = page();
     var k = stage.clientWidth / p.w;
-    var fs = document.fullscreenElement;
-    if (fs && fs.classList && fs.classList.contains('dview')) {
-      /* fullscreen: the whole page has to fit the screen height, with no scrolling */
+    /* the whole page has to fit the screen height, so opening a Live view never
+       needs a vertical scroll, in the page or in fullscreen */
+    var dv = HOST.closest('.dview');
+    if (dv) {
       var foot = HOST.querySelector('.lvfoot');
-      var avail = window.innerHeight - stage.getBoundingClientRect().top - (foot ? foot.offsetHeight : 0) - 6;
-      if (avail > 120) k = Math.min(k, avail / p.h);
+      var chrome = stage.getBoundingClientRect().top - dv.getBoundingClientRect().top;
+      var avail = window.innerHeight - chrome - (foot ? foot.offsetHeight : 0) - 10;
+      if (avail > 160) k = Math.min(k, avail / p.h);
     }
     canvas.style.transform = 'scale(' + k + ')';
     stage.style.height = Math.round(p.h * k) + 'px';
@@ -847,6 +849,10 @@
       render();
       window.addEventListener('resize', fit);
       document.addEventListener('fullscreenchange', fit);
+      /* the page is measured before the panel has its final place on screen, so
+         measure again once it has settled */
+      setTimeout(fit, 400);
+      setTimeout(fit, 1400);
     }).catch(function (e) {
       panel.innerHTML = '<div class="lvnote bad">could not open the report: ' + esc(e.message) + '</div>';
     });

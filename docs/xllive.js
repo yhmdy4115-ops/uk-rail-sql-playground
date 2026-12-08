@@ -94,10 +94,9 @@
     if (dash) { try { dash.destroy(); } catch (e) {} dash = null; }
     host.innerHTML = '';
     if (name === '01_Dashboard') {
-      /* the sheet is 2025x925; give the host its scaled height so nothing at the
-         bottom of the rail is cut off, and let the panel scroll if it must */
-      var wpx = host.clientWidth || 1000;
-      host.style.height = Math.round(wpx * 925 / 2025 + 18) + 'px';
+      /* the sheet is 2025x925 and scales itself; let the host take its height so the
+         bottom of the sheet is never cut off, in the page or in fullscreen */
+      host.style.height = 'auto';
       var d = document.createElement('div');
       host.appendChild(d);
       if (window.UKRailDashboard) {

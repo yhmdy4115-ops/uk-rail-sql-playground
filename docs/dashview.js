@@ -185,6 +185,15 @@
         }
         if (cap) cap.textContent = t.getAttribute('data-cap');
         applyZoom();
+        /* a live view is a screenful: put its top at the top of the window, and do it
+           again once the panel has finished building and has its real height */
+        var bringToTop = function () {
+          try { v.scrollIntoView({ block: 'start' }); } catch (e) { }
+          window.dispatchEvent(new Event('resize'));
+        };
+        setTimeout(bringToTop, 120);
+        setTimeout(bringToTop, 1200);
+        setTimeout(bringToTop, 2600);
       }
     }
     v._nav = function (step) { show(i + step); };
