@@ -703,6 +703,12 @@ html:has(.dview:fullscreen){overflow:hidden}
 .dview:has(.dview-panel[data-panel="xllive"]:not([hidden])) .dview-stage,
 .dview:has(.dview-panel[data-panel="xllive"]:not([hidden])) .xlhost{background:#070C18}
 
+/* The Tableau frame carries one honest line under the dashboard ("Not Tableau
+   running here"). The panel is a little taller than the 72vh frame, so the frame
+   grows to hold the line instead of clipping it: the line stays visible, no
+   scrollbar appears, and the dashboard keeps the size it was approved at. */
+.dview:has(.dview-panel[data-panel="tblive"]:not([hidden])) .dview-stage{max-height:none}
+
 /* the pivot tables carry the workbook's own structure - corner cells, a header row,
    row banding, a bold Grand Total row and a bold Grand Total column - in the sheet's
    palette, so a pivot page reads like the Excel sheet rather than a bare HTML table */
