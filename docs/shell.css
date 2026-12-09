@@ -503,6 +503,18 @@ a.dlink:hover, .dlink:hover { color:#FFB454; border-bottom-color:#FFB454; }
 .meas pre.code{margin:0;max-height:280px;overflow:auto}
 @media (max-width:560px){ .dview-panel{padding:10px} .modelmap{min-width:640px} }
 
+/* the model diagram and the measures list are taller than one frame. The panel
+   scrolls inside the frame, so every table, relationship and measure is reachable
+   with the mouse wheel, and the page keeps its own scroll for the stops below. */
+.dview-panel[data-panel="model"],
+.dview-panel[data-panel="measures"]{max-height:72vh;overflow:auto;overscroll-behavior:contain}
+@media (max-width:560px){
+  .dview-panel[data-panel="model"],
+  .dview-panel[data-panel="measures"]{max-height:58vh}
+}
+.dview:fullscreen .dview-panel[data-panel="model"],
+.dview:fullscreen .dview-panel[data-panel="measures"]{max-height:100%;height:100%;overflow:auto}
+
 /* ---- live rebuild of the Power BI pages (this site's own version) ---- */
 .dview-panel[data-panel="live"]{width:100%;max-height:72vh;overflow:auto}
 .lvwrap{padding:14px 14px 18px;color:#C6D5E8}
