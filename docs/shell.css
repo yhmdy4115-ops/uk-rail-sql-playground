@@ -507,7 +507,7 @@ a.dlink:hover, .dlink:hover { color:#FFB454; border-bottom-color:#FFB454; }
    scrolls inside the frame, so every table, relationship and measure is reachable
    with the mouse wheel, and the page keeps its own scroll for the stops below. */
 .dview-panel[data-panel="model"],
-.dview-panel[data-panel="measures"]{max-height:72vh;overflow:auto;overscroll-behavior:contain}
+.dview-panel[data-panel="measures"]{max-height:72vh;overflow:auto}
 @media (max-width:560px){
   .dview-panel[data-panel="model"],
   .dview-panel[data-panel="measures"]{max-height:58vh}
