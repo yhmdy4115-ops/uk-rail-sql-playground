@@ -1,0 +1,28 @@
+name: fixlinks2
+on:
+  push:
+    paths:
+      - '.github/workflows/fixlinks2.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  fixlinks2:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Point the notebook links at Cleaned_Data
+        run: |
+          set -euo pipefail
+          git config user.name "yhmdy4115-ops"
+          git config user.email "yhmdy4115@gmail.com"
+          sed -i \
+            -e 's#blob/main/Code/clean_data.ipynb#blob/main/Cleaned_Data/clean_data.ipynb#g' \
+            -e 's#raw/main/Code/clean_data.ipynb#raw/main/Cleaned_Data/clean_data.ipynb#g' \
+            docs/index.html docs/notebook.json docs/sqlfiles.json
+          git diff --stat
+          if git diff --quiet; then echo "nothing to change"; exit 0; fi
+          git commit -am "Point the notebook link at Cleaned_Data"
+          git push origin HEAD:master
