@@ -29,8 +29,10 @@ jobs:
             -e 's#blob/main/1-UK_Train_Rides_Excel_Dashboard.xlsx#blob/main/Excel/1-UK_Train_Rides_Excel_Dashboard.xlsx#g' \
             -e 's#blob/main/2-UK_Train_Rides_PowerBI_Dashboard.pbix#blob/main/Power_BI/2-UK_Train_Rides_PowerBI_Dashboard.pbix#g' \
             -e 's#blob/main/3-UK_Train_Rides_Tableau_Dashboard.twbx#blob/main/Tableau/3-UK_Train_Rides_Tableau_Dashboard.twbx#g' \
+            -e 's#SQL_Pipeline#SQL#g' \
+            -e 's#UK Train Rides/#Raw_Data/#g' \
             docs/index.html docs/sqlfiles.json docs/notebook.json
           git diff --stat
           if git diff --quiet; then echo "nothing to change"; exit 0; fi
-          git commit -am "Point the team-repo links at the new folder paths"
+          git commit -am "Show the new folder paths on the site"
           git push origin HEAD:master
