@@ -286,7 +286,6 @@ window.__primeDocs = primeDocs;
     var e = p.explain, el = document.getElementById('sqlexplain');
     el.innerHTML = '<div class="explain-box">' +
       '<div class="en"><b>Question</b></div><div class="ar">' + e.q + '</div>' +
-      '<div class="en"><b>Pivot</b></div><div class="ar">' + e.pivot + '</div>' +
       '<div class="en"><b>Insight</b></div><div class="ar">' + e.insight + '</div>' +
       '<div class="en"><b>Why this chart</b></div><div class="ar">' + e.why + '</div></div>';
   }
