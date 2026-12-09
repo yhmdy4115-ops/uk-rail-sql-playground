@@ -701,11 +701,11 @@ html:has(.dview:fullscreen){overflow:hidden}
 .dview:has(.dview-panel[data-panel="tblive"]:not([hidden])) .tblhost{background:#19222D}
 
 /* Once the workbook is drawn the Tableau panel runs a few pixels past the 72vh
-   frame, which clipped the honest line under the dashboard. Only that line is
-   pinned to the frame's bottom edge: it stays in the frame, the panel keeps its
-   height, the dashboard keeps its size and no scrollbar appears. Letting the frame
-   grow is not an option: the workbook redraws itself taller on every pass. */
-.dview-panel[data-panel="tblive"] .lvhonest{position:absolute;left:14px;bottom:8px;margin:0;z-index:4}
+   frame, which clipped the honest line under the dashboard. The line is pinned to
+   the frame's bottom edge instead: the dashboard keeps its size, the frame keeps
+   its height, and no scrollbar appears. Letting the frame grow is not an option:
+   the workbook redraws itself taller on every pass and never settles. */
+.dview-panel[data-panel="tblive"] .lvfoot{position:absolute;left:14px;right:14px;bottom:6px;margin:0;z-index:4}
 /* the Excel live dashboard paints #070C18, so its frame takes that colour too */
 .dview:has(.dview-panel[data-panel="xllive"]:not([hidden])) .dview-stage,
 .dview:has(.dview-panel[data-panel="xllive"]:not([hidden])) .xlhost{background:#070C18}
